@@ -1,0 +1,931 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Water M6 API",
+    "version": "1.0.0",
+    "description": "M6 分销分润与提现后端接口文档，包含用户端余额管理/提现申请/分润流水接口、管理后台提现审核/分润查询接口"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    }
+  ],
+  "tags": [
+    {
+      "name": "用户端-余额管理",
+      "description": "用户端余额查询、提现申请、提现记录、分润流水接口"
+    },
+    {
+      "name": "管理端-提现审核",
+      "description": "管理后台提现申请列表、审核、标记已打款接口"
+    },
+    {
+      "name": "管理端-分润查询",
+      "description": "管理后台分润流水记录查询接口"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT Token认证，需登录后获取"
+      }
+    },
+    "schemas": {
+      "AjaxResult": {
+        "type": "object",
+        "description": "统一返回结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，200表示成功",
+            "example": 200
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息",
+            "example": "操作成功"
+          },
+          "data": {
+            "type": "object",
+            "description": "返回数据"
+          }
+        }
+      },
+      "TableDataInfo": {
+        "type": "object",
+        "description": "分页查询结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，200表示成功",
+            "example": 200
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息",
+            "example": "操作成功"
+          },
+          "rows": {
+            "type": "array",
+            "description": "数据列表",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总记录数",
+            "example": 10
+          }
+        }
+      },
+      "WithdrawApplyDTO": {
+        "type": "object",
+        "description": "提现申请请求DTO",
+        "required": ["amount", "bankAccount", "bankName", "accountName"],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "申请提现金额（最低10元）",
+            "example": 100.00,
+            "minimum": 10.0
+          },
+          "bankAccount": {
+            "type": "string",
+            "description": "银行卡号",
+            "example": "6222021234567890123"
+          },
+          "bankName": {
+            "type": "string",
+            "description": "开户行名称",
+            "example": "中国工商银行"
+          },
+          "accountName": {
+            "type": "string",
+            "description": "持卡人姓名",
+            "example": "张三"
+          }
+        }
+      },
+      "AuditWithdrawDTO": {
+        "type": "object",
+        "description": "提现审核请求DTO",
+        "required": ["id", "status"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "提现申请ID",
+            "example": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "审核结果",
+            "enum": ["approved", "rejected"],
+            "example": "approved"
+          },
+          "rejectReason": {
+            "type": "string",
+            "description": "拒绝原因（status=rejected时建议填写）",
+            "example": "银行卡信息有误",
+            "nullable": true
+          }
+        }
+      },
+      "WithdrawRequests": {
+        "type": "object",
+        "description": "提现申请记录",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "主键ID",
+            "example": 1
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "申请人用户ID",
+            "example": 1001
+          },
+          "amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "申请提现金额（人民币）",
+            "example": 100.00
+          },
+          "fee": {
+            "type": "number",
+            "format": "decimal",
+            "description": "手续费（amount * 6%）",
+            "example": 6.00
+          },
+          "netAmount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "实际到账金额（amount - fee）",
+            "example": 94.00
+          },
+          "status": {
+            "type": "string",
+            "description": "提现状态",
+            "enum": ["pending", "approved", "paid", "rejected"],
+            "example": "pending"
+          },
+          "bankAccount": {
+            "type": "string",
+            "description": "银行卡号",
+            "example": "6222021234567890123"
+          },
+          "bankName": {
+            "type": "string",
+            "description": "开户行",
+            "example": "中国工商银行"
+          },
+          "accountName": {
+            "type": "string",
+            "description": "持卡人姓名",
+            "example": "张三"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "审核时间",
+            "nullable": true,
+            "example": "2026-05-09 11:00:00"
+          },
+          "auditBy": {
+            "type": "string",
+            "description": "审核人",
+            "nullable": true,
+            "example": "admin"
+          },
+          "payTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "打款时间",
+            "nullable": true,
+            "example": "2026-05-09 12:00:00"
+          },
+          "rejectReason": {
+            "type": "string",
+            "description": "拒绝原因",
+            "nullable": true,
+            "example": "银行卡信息有误"
+          },
+          "delFlag": {
+            "type": "string",
+            "description": "删除标志（0代表存在 2代表删除）",
+            "enum": ["0", "2"],
+            "example": "0"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "申请时间",
+            "example": "2026-05-09 10:00:00"
+          }
+        }
+      },
+      "ProfitRecords": {
+        "type": "object",
+        "description": "分润流水记录",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "主键ID",
+            "example": 1
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "获得分润的用户ID",
+            "example": 1003
+          },
+          "orderId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "订单ID（关联orders.id）",
+            "example": 1001
+          },
+          "orderNo": {
+            "type": "string",
+            "description": "订单号（冗余）",
+            "example": "WO202605090001"
+          },
+          "roleCode": {
+            "type": "string",
+            "description": "分润角色",
+            "enum": ["promoter", "manager", "director", "merchant_binding", "business"],
+            "example": "promoter"
+          },
+          "type": {
+            "type": "string",
+            "description": "分润类型",
+            "enum": ["order_profit", "management_bonus", "merchant_binding_bonus"],
+            "example": "order_profit"
+          },
+          "amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "分润金额（人民币）",
+            "example": 10.00
+          },
+          "orderAmount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "订单商品价格（分润基数）",
+            "example": 100.00
+          },
+          "delFlag": {
+            "type": "string",
+            "description": "删除标志（0代表存在 2代表删除）",
+            "enum": ["0", "2"],
+            "example": "0"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注说明",
+            "example": "伞下非业务员订单利润10%"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间",
+            "example": "2026-05-09 10:00:00"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/client/balance/info": {
+      "get": {
+        "tags": ["用户端-余额管理"],
+        "summary": "查询人民币余额",
+        "description": "查询当前登录用户的人民币余额，由分润自动入账累积",
+        "operationId": "getBalanceInfo",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/AjaxResult" }
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "number",
+                      "format": "decimal",
+                      "description": "人民币余额",
+                      "example": 156.80
+                    }
+                  }
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": 156.80
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/client/balance/withdraw/apply": {
+      "post": {
+        "tags": ["用户端-余额管理"],
+        "summary": "申请提现",
+        "description": "用户发起提现申请，余额立即扣减，管理员审核后线下打款。最低10元，手续费6%。",
+        "operationId": "applyWithdraw",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawApplyDTO"
+              },
+              "example": {
+                "amount": 100.00,
+                "bankAccount": "6222021234567890123",
+                "bankName": "中国工商银行",
+                "accountName": "张三"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "申请成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 400,
+                  "msg": "提现金额不能低于10元"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "500": {
+            "description": "业务异常（余额不足、用户不存在等）",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "余额不足"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/balance/withdraw/records": {
+      "get": {
+        "tags": ["用户端-余额管理"],
+        "summary": "查询我的提现记录",
+        "description": "查询当前登录用户的所有提现记录，按创建时间倒序排列",
+        "operationId": "getWithdrawRecords",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TableDataInfo" }
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "description": "提现记录列表",
+                      "items": {
+                        "$ref": "#/components/schemas/WithdrawRequests"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "rows": [
+                    {
+                      "id": 1,
+                      "userId": 1001,
+                      "amount": 100.00,
+                      "fee": 6.00,
+                      "netAmount": 94.00,
+                      "status": "pending",
+                      "bankAccount": "6222021234567890123",
+                      "bankName": "中国工商银行",
+                      "accountName": "张三",
+                      "auditTime": null,
+                      "auditBy": null,
+                      "payTime": null,
+                      "rejectReason": null,
+                      "createTime": "2026-05-09 10:00:00"
+                    },
+                    {
+                      "id": 2,
+                      "userId": 1001,
+                      "amount": 200.00,
+                      "fee": 12.00,
+                      "netAmount": 188.00,
+                      "status": "paid",
+                      "bankAccount": "6222021234567890123",
+                      "bankName": "中国工商银行",
+                      "accountName": "张三",
+                      "auditTime": "2026-05-08 11:00:00",
+                      "auditBy": "admin",
+                      "payTime": "2026-05-08 12:00:00",
+                      "rejectReason": null,
+                      "createTime": "2026-05-08 10:00:00"
+                    }
+                  ],
+                  "total": 2
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/client/balance/profit/records": {
+      "get": {
+        "tags": ["用户端-余额管理"],
+        "summary": "查询我的分润流水",
+        "description": "查询当前登录用户的所有分润记录，按创建时间倒序排列",
+        "operationId": "getProfitRecords",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TableDataInfo" }
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "description": "分润记录列表",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfitRecords"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "rows": [
+                    {
+                      "id": 1,
+                      "userId": 1003,
+                      "orderId": 1001,
+                      "orderNo": "WO202605090001",
+                      "roleCode": "promoter",
+                      "type": "order_profit",
+                      "amount": 10.00,
+                      "orderAmount": 100.00,
+                      "remark": "伞下非业务员订单利润10%",
+                      "createTime": "2026-05-09 10:00:00"
+                    },
+                    {
+                      "id": 2,
+                      "userId": 1003,
+                      "orderId": 1002,
+                      "orderNo": "WO202605090002",
+                      "roleCode": "merchant_binding",
+                      "type": "merchant_binding_bonus",
+                      "amount": 2.00,
+                      "orderAmount": 200.00,
+                      "remark": "采购商城商家绑定业务员奖励1%",
+                      "createTime": "2026-05-09 11:00:00"
+                    }
+                  ],
+                  "total": 2
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/manager/withdraw/list": {
+      "get": {
+        "tags": ["管理端-提现审核"],
+        "summary": "查询提现申请列表",
+        "description": "查询所有提现申请，支持按状态筛选，按创建时间倒序。需要权限：system:withdraw:list",
+        "operationId": "getWithdrawList",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "提现状态筛选：pending待审核 / approved已通过 / paid已打款 / rejected已拒绝",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "approved", "paid", "rejected"],
+              "example": "pending"
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码（默认1）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数（默认10）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TableDataInfo" }
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "description": "提现申请列表",
+                      "items": {
+                        "$ref": "#/components/schemas/WithdrawRequests"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "rows": [
+                    {
+                      "id": 1,
+                      "userId": 1001,
+                      "amount": 100.00,
+                      "fee": 6.00,
+                      "netAmount": 94.00,
+                      "status": "pending",
+                      "bankAccount": "6222021234567890123",
+                      "bankName": "中国工商银行",
+                      "accountName": "张三",
+                      "auditTime": null,
+                      "auditBy": null,
+                      "payTime": null,
+                      "rejectReason": null,
+                      "createTime": "2026-05-09 10:00:00"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "403": {
+            "description": "无权限（需 system:withdraw:list 权限）"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/manager/withdraw/audit": {
+      "post": {
+        "tags": ["管理端-提现审核"],
+        "summary": "审核提现申请",
+        "description": "管理员审核提现申请，通过后等待打款，拒绝后自动退还用户余额。需要权限：system:withdraw:audit。审核操作会记录操作日志。",
+        "operationId": "auditWithdraw",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditWithdrawDTO"
+              },
+              "examples": {
+                "通过审核": {
+                  "summary": "通过审核",
+                  "description": "审核通过，等待线下打款",
+                  "value": {
+                    "id": 1,
+                    "status": "approved",
+                    "rejectReason": null
+                  }
+                },
+                "拒绝审核": {
+                  "summary": "拒绝审核",
+                  "description": "审核拒绝，用户余额自动退还",
+                  "value": {
+                    "id": 1,
+                    "status": "rejected",
+                    "rejectReason": "银行卡信息有误，请重新提交"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "审核成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 400,
+                  "msg": "申请ID不能为空"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "403": {
+            "description": "无权限（需 system:withdraw:audit 权限）"
+          },
+          "500": {
+            "description": "业务异常（申请不存在、已处理等）",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "该申请已处理，不能重复审核"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/withdraw/mark-paid/{id}": {
+      "post": {
+        "tags": ["管理端-提现审核"],
+        "summary": "标记已打款",
+        "description": "管理员线下完成银行转账后，调用此接口标记该笔提现为已打款状态。需要权限：system:withdraw:pay。操作会记录操作日志。",
+        "operationId": "markWithdrawPaid",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "提现申请ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "标记成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "403": {
+            "description": "无权限（需 system:withdraw:pay 权限）"
+          },
+          "500": {
+            "description": "业务异常（申请不存在、状态不正确等）",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "该申请未通过审核，不能标记打款"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/profit/records": {
+      "get": {
+        "tags": ["管理端-分润查询"],
+        "summary": "查询分润流水记录",
+        "description": "查询所有分润记录，支持按用户ID和分润类型筛选，按创建时间倒序。需要权限：system:profit:list",
+        "operationId": "getProfitReport",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "用户ID（可选，按用户筛选）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 1003
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "分润类型（可选，按类型筛选）：order_profit订单利润 / management_bonus管理奖励 / merchant_binding_bonus商家绑定奖励",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["order_profit", "management_bonus", "merchant_binding_bonus"],
+              "example": "order_profit"
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码（默认1）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数（默认10）",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TableDataInfo" }
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "description": "分润记录列表",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfitRecords"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "rows": [
+                    {
+                      "id": 1,
+                      "userId": 1003,
+                      "orderId": 1001,
+                      "orderNo": "WO202605090001",
+                      "roleCode": "promoter",
+                      "type": "order_profit",
+                      "amount": 10.00,
+                      "orderAmount": 100.00,
+                      "remark": "伞下非业务员订单利润10%",
+                      "createTime": "2026-05-09 10:00:00"
+                    },
+                    {
+                      "id": 2,
+                      "userId": 1004,
+                      "orderId": 1001,
+                      "orderNo": "WO202605090001",
+                      "roleCode": "manager",
+                      "type": "management_bonus",
+                      "amount": 1.00,
+                      "orderAmount": 100.00,
+                      "remark": "伞下用户订单管理奖励1%",
+                      "createTime": "2026-05-09 10:00:00"
+                    },
+                    {
+                      "id": 3,
+                      "userId": 1005,
+                      "orderId": 1001,
+                      "orderNo": "WO202605090001",
+                      "roleCode": "director",
+                      "type": "management_bonus",
+                      "amount": 1.00,
+                      "orderAmount": 100.00,
+                      "remark": "伞下用户订单管理奖励1%",
+                      "createTime": "2026-05-09 10:00:00"
+                    }
+                  ],
+                  "total": 3
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或Token过期"
+          },
+          "403": {
+            "description": "无权限（需 system:profit:list 权限）"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    }
+  }
+}

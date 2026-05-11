@@ -1,0 +1,121 @@
+package ${package.Controller};
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Date;
+import javax.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.water.util.QueryWrapperUtil;
+import com.water.common.annotation.Log;
+import com.water.common.core.controller.BaseController;
+import com.water.common.core.domain.AjaxResult;
+import com.water.common.enums.BusinessType;
+import ${package.Entity}.${table.entityName};
+import ${package.Service}.${table.serviceName};
+import com.water.common.utils.poi.ExcelUtil;
+import com.water.common.core.page.TableDataInfo;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+
+
+
+/**
+ * @author ${author}
+ * @date ${date}
+ * @description ${cfg.functionName}对应的controller层
+ */
+@RestController
+@RequestMapping("/py/${cfg.businessName}")
+public class ${table.controllerName} extends BaseController {
+@Autowired
+private ${table.serviceName} ${table.entityPath}Service;
+
+
+/**
+ * 分页查询${cfg.functionName}列表
+ */
+@GetMapping("/list")
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:list')")
+public TableDataInfo list(${table.entityName} ${table.entityPath}) {
+        startPage();
+        Wrapper<${table.entityName}> wrapper = QueryWrapperUtil.getWrapper(${table.entityPath});
+        List<${table.entityName}> list = ${table.entityPath}Service.list(wrapper);
+        return getDataTable(list);
+        }
+
+/**
+ * 查询${cfg.functionName}列表
+ */
+@GetMapping("/getList")
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:list')")
+public AjaxResult getList(${table.entityName} ${table.entityPath}) {
+        Wrapper<${table.entityName}> wrapper = QueryWrapperUtil.getWrapper(${table.entityPath});
+        List<${table.entityName}> list = ${table.entityPath}Service.list(wrapper);
+        return success(list);
+        }
+
+/**
+ * 导出${cfg.functionName}列表
+ */
+@PostMapping("/export")
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:export')")
+@Log(title = "${cfg.functionName}", businessType = BusinessType.EXPORT)
+public void export(HttpServletResponse response, ${table.entityName} ${table.entityPath}) {
+        Wrapper<${table.entityName}> wrapper = QueryWrapperUtil.getWrapper(${table.entityPath});
+        List<${table.entityName}> list = ${table.entityPath}Service.list(wrapper);
+        ExcelUtil<${table.entityName}> util = new ExcelUtil<${table.entityName}>(${table.entityName}.class);
+        util.exportExcel(response, list, "${cfg.functionName}数据");
+        }
+
+/**
+ * 获取${cfg.functionName}详细信息
+ */
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:query')")
+@GetMapping(value = "/{${cfg.businessName}Id}")
+public AjaxResult getInfo(@PathVariable ${cfg.javaType} ${cfg.businessName}Id) {
+        return success(${table.entityPath}Service.getById(${cfg.businessName}Id));
+        }
+
+/**
+ * 新增${cfg.functionName}
+ */
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:add')")
+@Log(title = "${cfg.functionName}", businessType = BusinessType.INSERT)
+@PostMapping
+public AjaxResult add(@RequestBody ${table.entityName} ${table.entityPath}) {
+    ${table.entityPath}.setCreateBy(getUsername());
+    ${table.entityPath}.setCreateTime(new Date());
+        return toAjax(${table.entityPath}Service.save(${table.entityPath}));
+        }
+
+/**
+ * 修改${cfg.functionName}
+ */
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:edit')")
+@Log(title = "${cfg.functionName}", businessType = BusinessType.UPDATE)
+@PutMapping
+public AjaxResult edit(@RequestBody ${table.entityName} ${table.entityPath}) {
+    ${table.entityPath}.setUpdateBy(getUsername());
+    ${table.entityPath}.setUpdateTime(new Date());
+        return toAjax(${table.entityPath}Service.updateById(${table.entityPath}));
+        }
+
+/**
+ * 删除${cfg.functionName}
+ */
+@PreAuthorize("@ss.hasPermi('py:#if(${cfg.moduleName})${cfg.moduleName}:#end${cfg.businessName}:remove')")
+@Log(title = "${cfg.functionName}", businessType = BusinessType.DELETE)
+@DeleteMapping("/{${cfg.businessName}Ids}")
+public AjaxResult remove(@PathVariable ${cfg.javaType}[] ${cfg.businessName}Ids)
+        {
+        return toAjax(${table.entityPath}Service.removeByIds(Arrays.asList(${cfg.businessName}Ids)));
+        }
+        }

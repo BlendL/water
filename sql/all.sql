@@ -1,0 +1,1333 @@
+/*
+SQLyog Community v13.1.6 (64 bit)
+MySQL - 8.0.42 : Database - ruoyi666
+*********************************************************************
+*/
+
+/*!40101 SET NAMES utf8 */;
+
+/*!40101 SET SQL_MODE=''*/;
+
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/`ruoyi666` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `ruoyi666`;
+
+/*Table structure for table `QRTZ_BLOB_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_BLOB_TRIGGERS`;
+
+CREATE TABLE `QRTZ_BLOB_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_name的外键',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  `blob_data` blob COMMENT '存放持久化Trigger对象',
+  PRIMARY KEY (`sched_name`,`trigger_name`,`trigger_group`) USING BTREE,
+  CONSTRAINT `QRTZ_BLOB_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='Blob类型的触发器表';
+
+/*Data for the table `QRTZ_BLOB_TRIGGERS` */
+
+/*Table structure for table `QRTZ_CALENDARS` */
+
+DROP TABLE IF EXISTS `QRTZ_CALENDARS`;
+
+CREATE TABLE `QRTZ_CALENDARS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `calendar_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '日历名称',
+  `calendar` blob NOT NULL COMMENT '存放持久化calendar对象',
+  PRIMARY KEY (`sched_name`,`calendar_name`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='日历信息表';
+
+/*Data for the table `QRTZ_CALENDARS` */
+
+/*Table structure for table `QRTZ_CRON_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_CRON_TRIGGERS`;
+
+CREATE TABLE `QRTZ_CRON_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_name的外键',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  `cron_expression` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'cron表达式',
+  `time_zone_id` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '时区',
+  PRIMARY KEY (`sched_name`,`trigger_name`,`trigger_group`) USING BTREE,
+  CONSTRAINT `QRTZ_CRON_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='Cron类型的触发器表';
+
+/*Data for the table `QRTZ_CRON_TRIGGERS` */
+
+/*Table structure for table `QRTZ_FIRED_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_FIRED_TRIGGERS`;
+
+CREATE TABLE `QRTZ_FIRED_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `entry_id` varchar(95) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度器实例id',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_name的外键',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  `instance_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度器实例名',
+  `fired_time` bigint NOT NULL COMMENT '触发的时间',
+  `sched_time` bigint NOT NULL COMMENT '定时器制定的时间',
+  `priority` int NOT NULL COMMENT '优先级',
+  `state` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '状态',
+  `job_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '任务名称',
+  `job_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '任务组名',
+  `is_nonconcurrent` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否并发',
+  `requests_recovery` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否接受恢复执行',
+  PRIMARY KEY (`sched_name`,`entry_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='已触发的触发器表';
+
+/*Data for the table `QRTZ_FIRED_TRIGGERS` */
+
+/*Table structure for table `QRTZ_JOB_DETAILS` */
+
+DROP TABLE IF EXISTS `QRTZ_JOB_DETAILS`;
+
+CREATE TABLE `QRTZ_JOB_DETAILS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `job_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务名称',
+  `job_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务组名',
+  `description` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '相关介绍',
+  `job_class_name` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '执行任务类名称',
+  `is_durable` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '是否持久化',
+  `is_nonconcurrent` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '是否并发',
+  `is_update_data` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '是否更新数据',
+  `requests_recovery` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '是否接受恢复执行',
+  `job_data` blob COMMENT '存放持久化job对象',
+  PRIMARY KEY (`sched_name`,`job_name`,`job_group`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='任务详细信息表';
+
+/*Data for the table `QRTZ_JOB_DETAILS` */
+
+/*Table structure for table `QRTZ_LOCKS` */
+
+DROP TABLE IF EXISTS `QRTZ_LOCKS`;
+
+CREATE TABLE `QRTZ_LOCKS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `lock_name` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '悲观锁名称',
+  PRIMARY KEY (`sched_name`,`lock_name`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='存储的悲观锁信息表';
+
+/*Data for the table `QRTZ_LOCKS` */
+
+/*Table structure for table `QRTZ_PAUSED_TRIGGER_GRPS` */
+
+DROP TABLE IF EXISTS `QRTZ_PAUSED_TRIGGER_GRPS`;
+
+CREATE TABLE `QRTZ_PAUSED_TRIGGER_GRPS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  PRIMARY KEY (`sched_name`,`trigger_group`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='暂停的触发器表';
+
+/*Data for the table `QRTZ_PAUSED_TRIGGER_GRPS` */
+
+/*Table structure for table `QRTZ_SCHEDULER_STATE` */
+
+DROP TABLE IF EXISTS `QRTZ_SCHEDULER_STATE`;
+
+CREATE TABLE `QRTZ_SCHEDULER_STATE` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `instance_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '实例名称',
+  `last_checkin_time` bigint NOT NULL COMMENT '上次检查时间',
+  `checkin_interval` bigint NOT NULL COMMENT '检查间隔时间',
+  PRIMARY KEY (`sched_name`,`instance_name`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='调度器状态表';
+
+/*Data for the table `QRTZ_SCHEDULER_STATE` */
+
+/*Table structure for table `QRTZ_SIMPLE_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_SIMPLE_TRIGGERS`;
+
+CREATE TABLE `QRTZ_SIMPLE_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_name的外键',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  `repeat_count` bigint NOT NULL COMMENT '重复的次数统计',
+  `repeat_interval` bigint NOT NULL COMMENT '重复的间隔时间',
+  `times_triggered` bigint NOT NULL COMMENT '已经触发的次数',
+  PRIMARY KEY (`sched_name`,`trigger_name`,`trigger_group`) USING BTREE,
+  CONSTRAINT `QRTZ_SIMPLE_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='简单触发器的信息表';
+
+/*Data for the table `QRTZ_SIMPLE_TRIGGERS` */
+
+/*Table structure for table `QRTZ_SIMPROP_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_SIMPROP_TRIGGERS`;
+
+CREATE TABLE `QRTZ_SIMPROP_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_name的外键',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_triggers表trigger_group的外键',
+  `str_prop_1` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'String类型的trigger的第一个参数',
+  `str_prop_2` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'String类型的trigger的第二个参数',
+  `str_prop_3` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'String类型的trigger的第三个参数',
+  `int_prop_1` int DEFAULT NULL COMMENT 'int类型的trigger的第一个参数',
+  `int_prop_2` int DEFAULT NULL COMMENT 'int类型的trigger的第二个参数',
+  `long_prop_1` bigint DEFAULT NULL COMMENT 'long类型的trigger的第一个参数',
+  `long_prop_2` bigint DEFAULT NULL COMMENT 'long类型的trigger的第二个参数',
+  `dec_prop_1` decimal(13,4) DEFAULT NULL COMMENT 'decimal类型的trigger的第一个参数',
+  `dec_prop_2` decimal(13,4) DEFAULT NULL COMMENT 'decimal类型的trigger的第二个参数',
+  `bool_prop_1` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Boolean类型的trigger的第一个参数',
+  `bool_prop_2` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Boolean类型的trigger的第二个参数',
+  PRIMARY KEY (`sched_name`,`trigger_name`,`trigger_group`) USING BTREE,
+  CONSTRAINT `QRTZ_SIMPROP_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `trigger_name`, `trigger_group`) REFERENCES `QRTZ_TRIGGERS` (`sched_name`, `trigger_name`, `trigger_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='同步机制的行锁表';
+
+/*Data for the table `QRTZ_SIMPROP_TRIGGERS` */
+
+/*Table structure for table `QRTZ_TRIGGERS` */
+
+DROP TABLE IF EXISTS `QRTZ_TRIGGERS`;
+
+CREATE TABLE `QRTZ_TRIGGERS` (
+  `sched_name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调度名称',
+  `trigger_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '触发器的名字',
+  `trigger_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '触发器所属组的名字',
+  `job_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_job_details表job_name的外键',
+  `job_group` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'qrtz_job_details表job_group的外键',
+  `description` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '相关介绍',
+  `next_fire_time` bigint DEFAULT NULL COMMENT '上一次触发时间（毫秒）',
+  `prev_fire_time` bigint DEFAULT NULL COMMENT '下一次触发时间（默认为-1表示不触发）',
+  `priority` int DEFAULT NULL COMMENT '优先级',
+  `trigger_state` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '触发器状态',
+  `trigger_type` varchar(8) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '触发器的类型',
+  `start_time` bigint NOT NULL COMMENT '开始时间',
+  `end_time` bigint DEFAULT NULL COMMENT '结束时间',
+  `calendar_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '日程表名称',
+  `misfire_instr` smallint DEFAULT NULL COMMENT '补偿执行的策略',
+  `job_data` blob COMMENT '存放持久化job对象',
+  PRIMARY KEY (`sched_name`,`trigger_name`,`trigger_group`) USING BTREE,
+  KEY `sched_name` (`sched_name`,`job_name`,`job_group`) USING BTREE,
+  CONSTRAINT `QRTZ_TRIGGERS_ibfk_1` FOREIGN KEY (`sched_name`, `job_name`, `job_group`) REFERENCES `QRTZ_JOB_DETAILS` (`sched_name`, `job_name`, `job_group`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='触发器详细信息表';
+
+/*Data for the table `QRTZ_TRIGGERS` */
+
+/*Table structure for table `gen_table` */
+
+DROP TABLE IF EXISTS `gen_table`;
+
+CREATE TABLE `gen_table` (
+  `table_id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `table_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '表名称',
+  `table_comment` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '表描述',
+  `sub_table_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '关联子表的表名',
+  `sub_table_fk_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '子表关联的外键名',
+  `class_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '实体类名称',
+  `tpl_category` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'crud' COMMENT '使用的模板（crud单表操作 tree树表操作）',
+  `tpl_web_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '前端模板类型（element-ui模版 element-plus模版）',
+  `package_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '生成包路径',
+  `module_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '生成模块名',
+  `business_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '生成业务名',
+  `function_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '生成功能名',
+  `function_author` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '生成功能作者',
+  `gen_type` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '生成代码方式（0zip压缩包 1自定义路径）',
+  `gen_path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '/' COMMENT '生成路径（不填默认项目路径）',
+  `options` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '其它生成选项',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`table_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='代码生成业务表';
+
+/*Data for the table `gen_table` */
+
+insert  into `gen_table`(`table_id`,`table_name`,`table_comment`,`sub_table_name`,`sub_table_fk_name`,`class_name`,`tpl_category`,`tpl_web_type`,`package_name`,`module_name`,`business_name`,`function_name`,`function_author`,`gen_type`,`gen_path`,`options`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'sys_emergency_contact','紧急联系人',NULL,NULL,'SysEmergencyContact','crud','','com.ruoyi.system','system','contact','紧急联系人','ruoyi','0','/',NULL,'admin','2024-10-25 11:06:59','',NULL,NULL);
+
+/*Table structure for table `gen_table_column` */
+
+DROP TABLE IF EXISTS `gen_table_column`;
+
+CREATE TABLE `gen_table_column` (
+  `column_id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
+  `table_id` bigint DEFAULT NULL COMMENT '归属表编号',
+  `column_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '列名称',
+  `column_comment` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '列描述',
+  `column_type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '列类型',
+  `java_type` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'JAVA类型',
+  `java_field` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'JAVA字段名',
+  `is_pk` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否主键（1是）',
+  `is_increment` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否自增（1是）',
+  `is_required` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否必填（1是）',
+  `is_insert` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否为插入字段（1是）',
+  `is_edit` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否编辑字段（1是）',
+  `is_list` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否列表字段（1是）',
+  `is_query` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '是否查询字段（1是）',
+  `query_type` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'EQ' COMMENT '查询方式（等于、不等于、大于、小于、范围）',
+  `html_type` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '显示类型（文本框、文本域、下拉框、复选框、单选框、日期控件）',
+  `dict_type` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典类型',
+  `sort` int DEFAULT NULL COMMENT '排序',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`column_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='代码生成业务表字段';
+
+/*Data for the table `gen_table_column` */
+
+insert  into `gen_table_column`(`column_id`,`table_id`,`column_name`,`column_comment`,`column_type`,`java_type`,`java_field`,`is_pk`,`is_increment`,`is_required`,`is_insert`,`is_edit`,`is_list`,`is_query`,`query_type`,`html_type`,`dict_type`,`sort`,`create_by`,`create_time`,`update_by`,`update_time`) values 
+(1,1,'id','主键','varchar(64)','String','id','1','0','0','1',NULL,NULL,NULL,'EQ','input','',1,'admin','2024-10-25 11:06:59','','2024-10-25 11:07:35'),
+(2,1,'emergency_contact_name','紧急联系人姓名','varchar(64)','String','emergencyContactName','0','0','0','1','1','1','1','LIKE','input','',2,'admin','2024-10-25 11:06:59','','2024-10-25 11:07:35'),
+(3,1,'emergency_contact_phone','紧急联系人电话','varchar(64)','String','emergencyContactPhone','0','0','0','1','1','1','1','EQ','input','',3,'admin','2024-10-25 11:06:59','','2024-10-25 11:07:35'),
+(4,1,'level','排序字段','int','Long','level','0','0','0','1','1','1','1','EQ','input','',4,'admin','2024-10-25 11:06:59','','2024-10-25 11:07:35'),
+(5,1,'create_time','创建时间','datetime','Date','createTime','0','0','0','1',NULL,NULL,NULL,'EQ','datetime','',5,'admin','2024-10-25 11:06:59','','2024-10-25 11:07:35');
+
+/*Table structure for table `li_connect` */
+
+DROP TABLE IF EXISTS `li_connect`;
+
+CREATE TABLE `li_connect` (
+  `id` bigint NOT NULL COMMENT 'ID',
+  `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '创建者',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '创建时间',
+  `union_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '联合登录ID',
+  `union_type` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '联合登录类型',
+  `user_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '用户ID',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
+
+/*Data for the table `li_connect` */
+
+insert  into `li_connect`(`id`,`create_by`,`create_time`,`union_id`,`union_type`,`user_id`) values 
+(3644458096410034800,NULL,'2024-10-26 11:42:25','oRLCQ7d_Nrj0cjkD07F0B1r1AMtU','WECHAT_MP','3644458096410034800'),
+(3752583479847469327,NULL,'2024-10-31 15:46:26','oRLCQ7SbxQIJe5zp3dGosa4pNqKY','WECHAT_MP','3752583479847469327');
+
+/*Table structure for table `li_member_withdraw_apply` */
+
+DROP TABLE IF EXISTS `li_member_withdraw_apply`;
+
+CREATE TABLE `li_member_withdraw_apply` (
+  `id` bigint NOT NULL COMMENT 'ID',
+  `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '创建者',
+  `create_time` datetime(6) DEFAULT NULL COMMENT '创建时间',
+  `delete_flag` bit(1) DEFAULT NULL COMMENT '删除标志 true/false 删除/未删除',
+  `update_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '更新者',
+  `update_time` datetime(6) DEFAULT NULL COMMENT '更新时间',
+  `apply_money` decimal(10,2) DEFAULT NULL COMMENT '申请提现金额',
+  `apply_status` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '提现状态',
+  `inspect_remark` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '审核备注',
+  `inspect_time` datetime(6) DEFAULT NULL COMMENT '审核时间',
+  `member_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '会员ID',
+  `member_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '会员名称',
+  `sn` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '编号',
+  `real_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '真实姓名',
+  `connect_number` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '联系方式',
+  `error_message` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL COMMENT '错误信息',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 ROW_FORMAT=DYNAMIC;
+
+/*Data for the table `li_member_withdraw_apply` */
+
+insert  into `li_member_withdraw_apply`(`id`,`create_by`,`create_time`,`delete_flag`,`update_by`,`update_time`,`apply_money`,`apply_status`,`inspect_remark`,`inspect_time`,`member_id`,`member_name`,`sn`,`real_name`,`connect_number`,`error_message`) values 
+(1767364669462798337,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-12 09:39:07.906000','\0',NULL,NULL,0.01,'APPLY',NULL,NULL,'1762357194519412736','区区','W1767364669438406656','','',NULL),
+(1767365300025733122,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-12 09:41:38.248000','\0',NULL,NULL,0.01,'APPLY',NULL,NULL,'1762357194519412736','区区','W1767365299976499200','','',NULL),
+(1767367009405939714,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-12 09:48:25.793000','\0',NULL,NULL,0.01,'APPLY',NULL,NULL,'1762357194519412736','区区','W1767367009411231744','','',NULL),
+(1767369020411129857,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-12 09:56:25.253000','\0',NULL,'2024-03-12 09:56:26.167000',0.01,'ERROR',NULL,'2024-03-12 09:56:25.430000','1762357194519412736','区区','W1767369020408033280','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1767369892847333377,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-12 09:59:53.258000','\0',NULL,NULL,0.01,'VIA_AUDITING',NULL,NULL,'1762357194519412736','区区','W1767369892852625408','','',NULL),
+(1767743530016616450,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-13 10:44:35.302000','\0',NULL,'2024-03-13 10:44:37.966000',0.01,'ERROR',NULL,'2024-03-13 10:44:37.122000','1762357194519412736','区区','W1767743529971613696','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1767743660077789186,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-13 10:45:06.310000','\0',NULL,NULL,0.01,'VIA_AUDITING',NULL,NULL,'1762357194519412736','区区','W1767743660070535168','','',NULL),
+(1767854920425431042,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-13 18:07:12.851000','\0',NULL,'2024-03-13 18:07:14.659000',0.01,'ERROR',NULL,'2024-03-13 18:07:13.791000','1762357194519412736','区区','W1767854920351117312','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1767856227009847297,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-13 18:12:24.358000','\0',NULL,NULL,0.01,'VIA_AUDITING',NULL,NULL,'1762357194519412736','区区','W1767856227011031040','','',NULL),
+(1767858188513861633,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-13 18:20:12.018000','\0',NULL,NULL,0.01,'VIA_AUDITING',NULL,NULL,'1762357194519412736','区区','W1767858188515045376','','',NULL),
+(1768102826256539650,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-14 10:32:18.205000','\0',NULL,'2024-03-14 10:32:20.677000',0.01,'ERROR',NULL,'2024-03-14 10:32:19.732000','1762357194519412736','区区','W1768102826152878080','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1768103624172544002,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-14 10:35:28.439000','\0',NULL,'2024-03-14 10:35:29.447000',0.01,'ERROR',NULL,'2024-03-14 10:35:29.091000','1762357194519412736','区区','W1768103624169545728','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1768103945431064578,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-14 10:36:45.034000','\0',NULL,'2024-03-14 10:36:45.960000',0.01,'ERROR',NULL,'2024-03-14 10:36:45.673000','1762357194519412736','区区','W1768103945432260608','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}'),
+(1768106377183666177,'9a8ac1911c78f922ada649ca1bd0e70f','2024-03-14 10:46:24.808000','\0',NULL,'2024-03-14 10:46:25.738000',0.01,'ERROR',NULL,'2024-03-14 10:46:25.454000','1762357194519412736','区区','W1768106377184862208','','','{\"code\":\"INVALID_REQUEST\",\"message\":\"产品权限异常\"}');
+
+/*Table structure for table `li_refund_log` */
+
+DROP TABLE IF EXISTS `li_refund_log`;
+
+CREATE TABLE `li_refund_log` (
+  `id` bigint NOT NULL COMMENT 'ID',
+  `after_sale_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '退单编号',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `error_message` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '退款失败原因',
+  `is_refund` bit(1) DEFAULT NULL COMMENT '是否已退款',
+  `pay_price` decimal(10,2) DEFAULT NULL COMMENT '交易支付金额',
+  `payment_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '退款方式',
+  `payment_out_order_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '支付第三方申请流水号',
+  `payment_receivable_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '支付第三方返回流水',
+  `receivable_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '第三方返回退款流水号',
+  `refund_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '退款理由',
+  `total_amount` decimal(10,2) DEFAULT NULL COMMENT '金额',
+  `member_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '会员ID',
+  `order_sn` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '订单编号',
+  `out_order_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '退款申请号码',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC;
+
+/*Data for the table `li_refund_log` */
+
+insert  into `li_refund_log`(`id`,`after_sale_no`,`create_time`,`error_message`,`is_refund`,`pay_price`,`payment_name`,`payment_out_order_no`,`payment_receivable_no`,`receivable_no`,`refund_reason`,`total_amount`,`member_id`,`order_sn`,`out_order_no`) values 
+(1386488004473782272,'订单取消','2021-04-26 09:11:15','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',3.00,'WECHAT','1386151099693531136','4200001023202104258384156899',NULL,'订单取消',3.00,'1377906539959943168','O202104251386151095826382849',NULL),
+(1386581215322046464,'订单取消','2021-04-26 15:21:38',NULL,'',4000.00,'WALLET','1385423012433494016',NULL,NULL,'订单取消',4000.00,'1384135843077160960','O202104231385422758841679873',NULL),
+(1386581284997824512,'订单取消','2021-04-26 15:21:54',NULL,'',3000.00,'WALLET','1386580103277838336',NULL,NULL,'订单取消',3000.00,'1384135843077160960','O202104261386579932200566785',NULL),
+(1386581415214186496,'订单取消','2021-04-26 15:22:25',NULL,'',3000.00,'WALLET','1386579453827612672',NULL,NULL,'订单取消',3000.00,'1384135843077160960','O202104261386579409409933313',NULL),
+(1386586606521024512,'订单取消','2021-04-26 15:43:03',NULL,'\0',3.00,'WECHAT','1386586542050377728','4200001005202104263246510825',NULL,'订单取消',3.00,'1384135843077160960','O202104261386586535050084353',NULL),
+(1386592473643483136,'订单取消','2021-04-26 16:06:22',NULL,'\0',3.00,'WECHAT','1386592365111672832','4200001023202104265699868000',NULL,'订单取消',3.00,'1384135843077160960','O202104261386592358165905409',NULL),
+(1386593015220404224,'订单取消','2021-04-26 16:08:31',NULL,'\0',3.00,'WECHAT','1386592921066668032','4200001029202104262624639768',NULL,'订单取消',3.00,'1384135843077160960','O202104261386592919758045184',NULL),
+(1386615191310958592,'订单取消','2021-04-26 17:36:38',NULL,'',3.00,'WECHAT','1386592365111672832','4200001023202104265699868000',NULL,'订单取消',3.00,'1384135843077160960','O202104261386592358165905409',NULL),
+(1386615348089847808,'订单取消','2021-04-26 17:37:16',NULL,'',3799.00,'WALLET','1386493200847339520',NULL,NULL,'订单取消',3799.00,'1376417684140326912','O202104261386493166466629633',NULL),
+(1386615827414908928,'订单取消','2021-04-26 17:39:10',NULL,'',3.00,'WECHAT','1386592921066668032','4200001029202104262624639768',NULL,'订单取消',3.00,'1384135843077160960','O202104261386592919758045184',NULL),
+(1386616982362652672,'订单取消','2021-04-26 17:43:45',NULL,'',3.00,'WECHAT','1386586542050377728','4200001005202104263246510825',NULL,'订单取消',3.00,'1384135843077160960','O202104261386586535050084353',NULL),
+(1386621094030475264,'订单取消','2021-04-26 18:00:06',NULL,'',3799.00,'WALLET','1386492456542928896',NULL,NULL,'订单取消',3799.00,'1376417684140326912','O202104261386492419054239745',NULL),
+(1386855951050473472,'订单取消','2021-04-27 09:33:20','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',2.00,'WECHAT','1386465007255945216','4200001003202104265295432535',NULL,'订单取消',2.00,'1376364798236688384','O202104261386465001287450624',NULL),
+(1386948674201845760,'A202104271386948102102974464','2021-04-27 15:41:47',NULL,'\0',16.00,'WECHAT','1386947739257929728','4200001017202104273933963677',NULL,'1357583466371219456',16.00,'1376417684140326912','O202104271386947732861616129',NULL),
+(1386948713296953344,'A202104271386948102102974464','2021-04-27 15:41:56',NULL,'',16.00,'WECHAT','1386947739257929728','4200001017202104273933963677',NULL,'1357583466371219456',16.00,'1376417684140326912','O202104271386947732861616129',NULL),
+(1386961406984716288,'订单取消','2021-04-27 16:32:23',NULL,'',170.00,'ALIPAY','1386961231088189440','2021042722001436931402046925',NULL,'订单取消',170.00,'1376417684140326912','O202104271386961176205721601',NULL),
+(1387216659923599360,'订单取消','2021-04-28 09:26:40',NULL,'\0',1.00,'WECHAT','1387215482582466560','4200001010202104283961532490',NULL,'订单取消',1.00,'1376364798236688384','O202104281387214477874692097',NULL),
+(1387216700843229184,'订单取消','2021-04-28 09:26:49',NULL,'',1.00,'WECHAT','1387215482582466560','4200001010202104283961532490',NULL,'订单取消',1.00,'1376364798236688384','O202104281387214477874692097',NULL),
+(1387252013569409024,'订单取消','2021-04-28 11:47:09',NULL,'\0',3.00,'WECHAT',NULL,'4200001011202104285582566409',NULL,'订单取消',3.00,'1384135843077160960','O202104281387251957692891137',NULL),
+(1387252052794540032,'订单取消','2021-04-28 11:47:18',NULL,'',3.00,'WECHAT',NULL,'4200001011202104285582566409',NULL,'订单取消',3.00,'1384135843077160960','O202104281387251957692891137',NULL),
+(1387254902312402944,'订单取消','2021-04-28 11:58:37','{\"code\":\"PARAM_ERROR\",\"message\":\"微信订单号非法\"}','\0',3.00,'WECHAT',NULL,'2021042822001457321444326679',NULL,'订单取消',3.00,'1385494981749243904','O202104281387254804811612161',NULL),
+(1387297180414377984,'订单取消','2021-04-28 14:46:37',NULL,'',3.00,'ALIPAY',NULL,'2021042822001457321443609959',NULL,'订单取消',3.00,'1385494981749243904','O202104281387293217954725889',NULL),
+(1387324563712376832,'订单取消','2021-04-28 16:35:26',NULL,'\0',3.00,'WECHAT',NULL,'4200001001202104285231004651',NULL,'订单取消',3.00,'1376364798236688384','O202104281387320620890456065',NULL),
+(1387577947530985472,'订单取消','2021-04-29 09:22:17',NULL,'',3.00,'ALIPAY',NULL,'2021042922001457321444311707',NULL,'订单取消',3.00,'1385494981749243904','O202104291387577848532828161',NULL),
+(1387578138325680128,'订单取消','2021-04-29 09:23:03',NULL,'\0',3.00,'WECHAT',NULL,'4200001011202104293892507547',NULL,'订单取消',3.00,'1385494981749243904','O202104291387578061255344129',NULL),
+(1387589246830772224,'订单取消','2021-04-29 10:07:11',NULL,'',3.00,'WECHAT',NULL,'4200001001202104285231004651','50300908172021042808334819993','订单取消',3.00,'1376364798236688384','O202104281387320620890456065',NULL),
+(1387589497188777984,'订单取消','2021-04-29 10:08:11',NULL,'\0',3.00,'WECHAT',NULL,'4200001009202104297508531692',NULL,'订单取消',3.00,'1385494981749243904','O202104291387589318452707329',NULL),
+(1387589506537881600,'订单取消','2021-04-29 10:08:13',NULL,'',3.00,'ALIPAY',NULL,'2021042922001457321444743227','2021042922001457321444743227','订单取消',3.00,'1385494981749243904','O202104291387589318029082625',NULL),
+(1387589537315684352,'订单取消','2021-04-29 10:08:21',NULL,'',3.00,'WECHAT',NULL,'4200001009202104297508531692','50301108172021042908356934887','订单取消',3.00,'1385494981749243904','O202104291387589318452707329',NULL),
+(1387589554537496576,'订单取消','2021-04-29 10:08:25',NULL,'',3.00,'WECHAT',NULL,'4200001011202104293892507547','50301508022021042908361627624','订单取消',3.00,'1385494981749243904','O202104291387578061255344129',NULL),
+(1387600785096835072,'订单取消','2021-04-29 10:53:02',NULL,'\0',3.00,'WECHAT',NULL,'4200001000202104290917727506',NULL,'订单取消',3.00,'1385494981749243904','O202104291387600605068918785',NULL),
+(1387600800875806720,'订单取消','2021-04-29 10:53:06',NULL,'',3.00,'ALIPAY',NULL,'2021042922001457321444344331','2021042922001457321444344331','订单取消',3.00,'1385494981749243904','O202104291387600604611739649',NULL),
+(1387600823369859072,'订单取消','2021-04-29 10:53:11',NULL,'',3.00,'WECHAT',NULL,'4200001000202104290917727506','50300908142021042908355791717','订单取消',3.00,'1385494981749243904','O202104291387600605068918785',NULL),
+(1387605994841833472,'订单取消','2021-04-29 11:13:44',NULL,'',3.00,'ALIPAY',NULL,'2021042922001457321444708196','AF1387605986868461569','订单取消',3.00,'1385494981749243904','O202104291387600599930896385','AF1387605986868461569'),
+(1387606004128022528,'订单取消','2021-04-29 11:13:47',NULL,'\0',3.00,'WECHAT',NULL,'4200001010202104293719636599',NULL,'订单取消',3.00,'1385494981749243904','O202104291387600599368859649','AF1387605999958884353'),
+(1387606044401729536,'订单取消','2021-04-29 11:13:56',NULL,'',3.00,'WECHAT',NULL,'4200001010202104293719636599','50301408112021042908355812742','订单取消',3.00,'1385494981749243904','O202104291387600599368859649','AF1387605999958884353'),
+(1387608850680512512,'A202104291387608106606788608','2021-04-29 11:25:05',NULL,'\0',3.00,'WECHAT',NULL,'4200001027202104298055615171',NULL,'不按时发货',3.00,'1384135843077160960','O202104291387607090087854081','AF1387608845802536960'),
+(1387608890413154304,'A202104291387608106606788608','2021-04-29 11:25:15',NULL,'',3.00,'WECHAT',NULL,'4200001027202104298055615171','50301308132021042908359398691','不按时发货',3.00,'1384135843077160960','O202104291387607090087854081','AF1387608845802536960'),
+(1387611290817527808,'A202104291387611235486269440','2021-04-29 11:34:47',NULL,'\0',3.00,'WECHAT',NULL,'4200001025202104292228443300',NULL,'地址或商品选择错误',3.00,'1384135843077160960','O202104291387610983786086401','AF1387611287369809920'),
+(1387611331808460800,'A202104291387611235486269440','2021-04-29 11:34:57',NULL,'',3.00,'WECHAT',NULL,'4200001025202104292228443300','50301108102021042908360591605','地址或商品选择错误',3.00,'1384135843077160960','O202104291387610983786086401','AF1387611287369809920'),
+(1390106631500464128,'订单取消','2021-05-06 08:50:23',NULL,'\0',3.00,'WECHAT',NULL,'4200001015202105067150915456',NULL,'订单取消',3.00,'1384135843077160960','O202105061390106496418709504','AF1390106627306160129'),
+(1390106670150975488,'订单取消','2021-05-06 08:50:32',NULL,'',3.00,'WECHAT',NULL,'4200001015202105067150915456','50301308252021050608562029290','订单取消',3.00,'1384135843077160960','O202105061390106496418709504','AF1390106627306160129'),
+(1390481007903244288,'订单取消','2021-05-07 09:38:01',NULL,'\0',3.00,'WECHAT',NULL,'4200001024202105076730856050',NULL,'订单取消',3.00,'1384135843077160960','O202105071390480929452982273','AF1390481003784437761'),
+(1390481046310486016,'订单取消','2021-05-07 09:38:10',NULL,'',3.00,'WECHAT',NULL,'4200001024202105076730856050','50301108052021050708610820690','订单取消',3.00,'1384135843077160960','O202105071390480929452982273','AF1390481003784437761'),
+(1390481752677416960,'A202105071390481609500655616','2021-05-07 09:40:58',NULL,'\0',3.00,'WECHAT',NULL,'4200001021202105071411946203',NULL,'不按时发货',3.00,'1384135843077160960','O202105071390481256625471489','AF1390481748986429440'),
+(1390481794335244288,'A202105071390481609500655616','2021-05-07 09:41:08',NULL,'',3.00,'WECHAT',NULL,'4200001021202105071411946203','50301108282021050708603001528','不按时发货',3.00,'1384135843077160960','O202105071390481256625471489','AF1390481748986429440'),
+(1390492238391279616,'A202105071390482961383555072','2021-05-07 10:22:38','{\"code\":\"INVALID_REQUEST\",\"message\":\"订单金额或退款金额与之前请求不一致，请核实后再试\"}','\0',2.00,'WECHAT',NULL,'4200001005202105077801546387',NULL,'不按时发货',2.00,'1384135843077160960','O202105071390482669317390337','AF1390492236839387136'),
+(1390493675225612288,'A202105071390482359786143744','2021-05-07 10:28:21',NULL,'\0',3.00,'WECHAT',NULL,'4200001013202105079382328010',NULL,'不合适',3.00,'1384135843077160960','O202105071390481922135687169','AF1390493671899529216'),
+(1390493696499122176,'A202105071390493092192190464','2021-05-07 10:28:26','{\"code\":\"INVALID_REQUEST\",\"message\":\"订单金额或退款金额与之前请求不一致，请核实后再试\"}','\0',2.00,'WECHAT',NULL,'4200001019202105070974717240',NULL,'不合适',2.00,'1384135843077160960','O202105071390492855209820161','AF1390493695253413888'),
+(1390493714870173696,'A202105071390482359786143744','2021-05-07 10:28:30',NULL,'',3.00,'WECHAT',NULL,'4200001013202105079382328010','50301608012021050708606665271','不合适',3.00,'1384135843077160960','O202105071390481922135687169','AF1390493671899529216'),
+(1395287431632125952,'A202104271386892648505147392','2021-05-20 15:57:02',NULL,'',2999.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357583466371219456',2999.00,'1376417684140326912','O202104271386889620351877122','AF1395287431581794304'),
+(1395653490608439296,'订单取消','2021-05-21 16:11:37',NULL,'\0',39.00,'WECHAT',NULL,'4200001023202105214324760435',NULL,'订单取消',39.00,'1376364798236688384','O202105211395557137412784129','AF1395653485503971329'),
+(1395653531964276736,'订单取消','2021-05-21 16:11:47',NULL,'',39.00,'WECHAT',NULL,'4200001023202105214324760435','50301408112021052108978385756','订单取消',39.00,'1376364798236688384','O202105211395557137412784129','AF1395653485503971329'),
+(1395657568709246976,'A202105211395657461746106368','2021-05-21 16:27:49',NULL,'\0',37.00,'WECHAT',NULL,'4200001026202105217591450791',NULL,'不按时发货',37.00,'1376364798236688384','O202105211395654669073645569','AF1395657563852242944'),
+(1395657605384241152,'A202105211395657504809025536','2021-05-21 16:27:58',NULL,'\0',37.00,'WECHAT',NULL,'4200001003202105218313713982',NULL,'不按时发货',37.00,'1376364798236688384','O202105211395653910416326657','AF1395657601986854912'),
+(1395657613701545984,'A202105211395657461746106368','2021-05-21 16:28:00',NULL,'',37.00,'WECHAT',NULL,'4200001026202105217591450791','50301508232021052108977795087','不按时发货',37.00,'1376364798236688384','O202105211395654669073645569','AF1395657563852242944'),
+(1395657635109273600,'A202105211395657375104368640','2021-05-21 16:28:05',NULL,'\0',29.90,'WECHAT',NULL,'4200001013202105214248915244',NULL,'不按时发货',29.90,'1376364798236688384','O202105211395655277335805953','AF1395657631657361408'),
+(1395657648992419840,'A202105211395657504809025536','2021-05-21 16:28:08',NULL,'',37.00,'WECHAT',NULL,'4200001003202105218313713982','50301208062021052108995285709','不按时发货',37.00,'1376364798236688384','O202105211395653910416326657','AF1395657601986854912'),
+(1395657678662926336,'A202105211395657375104368640','2021-05-21 16:28:15',NULL,'',29.90,'WECHAT',NULL,'4200001013202105214248915244','50301008042021052108989966208','不按时发货',29.90,'1376364798236688384','O202105211395655277335805953','AF1395657631657361408'),
+(1395661300863860736,'A202105211395661242416234496','2021-05-21 16:42:39',NULL,'\0',29.90,'WECHAT',NULL,'4200001026202105211729604122',NULL,'不按时发货',29.90,'1376364798236688384','O202105211395658056464859137','AF1395661296967352320'),
+(1395661345621278720,'A202105211395661242416234496','2021-05-21 16:42:50',NULL,'',29.90,'WECHAT',NULL,'4200001026202105211729604122','50301008282021052108997636716','不按时发货',29.90,'1376364798236688384','O202105211395658056464859137','AF1395661296967352320'),
+(1400024326471680000,'订单取消','2021-06-02 17:39:45',NULL,'\0',21.00,'WECHAT',NULL,'4200001029202106024317410324',NULL,'订单取消',21.00,'1376364798236688384','O202106021400024226542387201','AF1400024322331901953'),
+(1400024388396384256,'订单取消','2021-06-02 17:40:00',NULL,'',21.00,'WECHAT',NULL,'4200001029202106024317410324','50301408402021060209362064227','订单取消',21.00,'1376364798236688384','O202106021400024226542387201','AF1400024322331901953'),
+(1400024696203771904,'订单取消','2021-06-02 17:41:13',NULL,'\0',21.00,'WECHAT',NULL,'4200001017202106023180174792',NULL,'订单取消',21.00,'1376364798236688384','O202106021400024452879613953','AF1400024692462452737'),
+(1400024758115893248,'订单取消','2021-06-02 17:41:28',NULL,'',21.00,'WECHAT',NULL,'4200001017202106023180174792','50300908392021060209359694141','订单取消',21.00,'1376364798236688384','O202106021400024452879613953','AF1400024692462452737'),
+(1400250853801066496,'订单取消','2021-06-03 08:39:54',NULL,'\0',15.00,'WECHAT',NULL,'4200001004202106035882854931',NULL,'订单取消',15.00,'1376364798236688384','O202106031400250827628609537','AF1400250849824866305'),
+(1400251054922137600,'订单取消','2021-06-03 08:40:42',NULL,'',15.00,'WECHAT',NULL,'4200001004202106035882854931','50301208532021060309373312581','订单取消',15.00,'1376364798236688384','O202106031400250827628609537','AF1400250849824866305'),
+(1400251094608642048,'订单取消','2021-06-03 08:40:51',NULL,'\0',36.00,'WECHAT',NULL,'4200001028202106031075277920',NULL,'订单取消',36.00,'1376364798236688384','O202106031400250521595412481','AF1400251090724716545'),
+(1400251120126787584,'订单取消','2021-06-03 08:40:57',NULL,'\0',15.00,'WECHAT',NULL,'4200001019202106032769994809',NULL,'订单取消',15.00,'1376364798236688384','O202106031400250405270585345','AF1400251116737789953'),
+(1400251159020568576,'订单取消','2021-06-03 08:41:06',NULL,'',36.00,'WECHAT',NULL,'4200001028202106031075277920','50300808482021060309372103552','订单取消',36.00,'1376364798236688384','O202106031400250521595412481','AF1400251090724716545'),
+(1400251182353481728,'订单取消','2021-06-03 08:41:12',NULL,'',15.00,'WECHAT',NULL,'4200001019202106032769994809','50301308562021060309374481652','订单取消',15.00,'1376364798236688384','O202106031400250405270585345','AF1400251116737789953'),
+(1400252132996677632,'A202106031400252071189413888','2021-06-03 08:44:59',NULL,'\0',299.00,'WECHAT',NULL,'4200001010202106033323134706',NULL,'不按时发货',299.00,'1376364798236688384','O202106031400251338159292417','AF1400252127565053952'),
+(1400252190135681024,'A202106031400252071189413888','2021-06-03 08:45:12',NULL,'',299.00,'WECHAT',NULL,'4200001010202106033323134706','50300908622021060309370331605','不按时发货',299.00,'1376364798236688384','O202106031400251338159292417','AF1400252127565053952'),
+(1401724504199135232,'订单取消','2021-06-07 10:15:39',NULL,'\0',25.00,'WECHAT',NULL,'4200001023202106074156154516',NULL,'订单取消',25.00,'1376364798236688384','O202106071401724395113676801','AF1401724500264878081'),
+(1401724565704409088,'订单取消','2021-06-07 10:15:54',NULL,'',25.00,'WECHAT',NULL,'4200001023202106074156154516','50301008592021060709466762906','订单取消',25.00,'1376364798236688384','O202106071401724395113676801','AF1401724500264878081'),
+(1402434888519716866,'订单取消','2021-06-09 09:18:28',NULL,'\0',15.00,'WECHAT',NULL,'4200001025202106095687436344',NULL,'订单取消',15.00,'1376364798236688384','O202106091402434790421954561','AF1402434883950739457'),
+(1402450059359252482,'订单取消','2021-06-09 10:18:45',NULL,'',15.00,'WALLET',NULL,NULL,NULL,'订单取消',15.00,'1384135843077160960','O202106091402427268868866049','AF1402450058011475969'),
+(1403250591669706754,'A202104261386516836345970688','2021-06-11 15:19:47','{\"code\":\"PARAM_ERROR\",\"message\":\"transaction_id and out_trade_no both empty\"}','\0',8.00,'WECHAT',NULL,NULL,NULL,'不按时发货',8.00,'1376364798236688384','O202104261386513842112036865','AF1403250588954656768'),
+(1403250595960479745,'A202104261386516836345970688','2021-06-11 15:19:48','{\"code\":\"PARAM_ERROR\",\"message\":\"transaction_id and out_trade_no both empty\"}','\0',8.00,'WECHAT',NULL,NULL,NULL,'不按时发货',8.00,'1376364798236688384','O202104261386513842112036865','AF1403250595090923520'),
+(1404994888077221889,'订单取消','2021-06-16 10:51:00',NULL,'\0',20.00,'WECHAT',NULL,'4200001222202106161500701209',NULL,'订单取消',20.00,'1384135843077160960','O202106161404994817045299201','AF1404994883793453057'),
+(1405447699491573762,'订单取消','2021-06-17 16:50:18',NULL,'',25.00,'ALIPAY',NULL,'2021061722001457321417636126','AF1405447692527599617','订单取消',25.00,'1384135843077160960','O202106171405447477087174657','AF1405447692527599617'),
+(1406786576567357442,'订单取消','2021-06-21 09:30:31',NULL,'',37.00,'ALIPAY',NULL,'2021062122001457321419936331','AF1406786573076267009','订单取消',37.00,'1385494981749243904','O202106211406786438460080129','AF1406786573076267009'),
+(1408270864915722242,'订单取消','2021-06-25 11:48:33',NULL,'',1.00,'WECHAT',NULL,'4200001139202106250928461209','50301308722021062510096270251','订单取消',1.00,'1376417684140326912','O202106251408267610356711425','AF1408270859512053761'),
+(1409694829882171393,'订单取消','2021-06-29 10:06:53',NULL,'',1772.00,'WALLET',NULL,NULL,NULL,'订单取消',1772.00,'1376417684140326912','O202106291409694687438045185','AF1409694829419429889'),
+(1410097883097862146,'订单取消','2021-06-30 12:48:28',NULL,'',14.00,'WECHAT',NULL,'4200001117202106307976888291','50301508932021063010227494299','订单取消',14.00,'1409816096790626305','O202106301410019899295662081','AF1410097877790752769'),
+(1410881610463887362,'订单取消','2021-07-02 16:42:44',NULL,'',12.00,'WECHAT',NULL,'4200001129202107028493058519','50301108912021070210305663913','订单取消',12.00,'1409816096790626305','O202107021410880586846830593','AF1410881606024953857'),
+(1411164913590910977,'订单取消','2021-07-03 11:28:28',NULL,'',3000.00,'WALLET',NULL,NULL,NULL,'订单取消',3000.00,'1376417684140326912','O202107031411144844838961153','AF1411164913203675137'),
+(1411935158828072961,'A202107051411934979356622848','2021-07-05 14:29:09',NULL,'',2.00,'WALLET',NULL,NULL,NULL,'1357582072222318592',2.00,'1376417684140326912','O202107041411532347098005504','AF1411935158503735296'),
+(1412614604555886594,'订单取消','2021-07-07 11:29:01',NULL,'',1.00,'WECHAT',NULL,'4200001130202107071332611546','50301408662021070710420060245','订单取消',1.00,'1376364798236688384','O202107071412605671580368897','AF1412614599143849985'),
+(1412701766395719681,'订单取消','2021-07-07 17:15:23',NULL,'',36.00,'WECHAT',NULL,'4200001223202107072678703317','50300808912021070710440697744','订单取消',36.00,'1376364798236688384','O202107071412701576656584705','AF1412701762111930369'),
+(1412950325141565442,'A202107071412719349466136576','2021-07-08 09:43:04',NULL,'',37.00,'WECHAT',NULL,'4200001123202107076730546168','50301008882021070810457507735','不按时发货',37.00,'1376364798236688384','O202107071412701873290346497','AF1412950320648028160'),
+(1413404460567609345,'A202107071412719209405743104','2021-07-09 15:47:38',NULL,'',37.00,'WECHAT',NULL,'4200001208202107079167304833','50300808832021070910494151600','不按时发货',37.00,'1376364798236688384','O202107071412705174660579329','AF1413404454648020992'),
+(1414508434888704001,'订单取消','2021-07-12 16:54:26',NULL,'',10229.00,'WALLET',NULL,NULL,NULL,'订单取消',10229.00,'1376417684140326912','O202107121414508194838872065','AF1414508434354601985'),
+(1414570606478069761,'A202107121414570108591800320','2021-07-12 21:01:29',NULL,'',100.00,'WALLET',NULL,NULL,NULL,'1357583466371219456',100.00,'1376417684140326912','O202107121414569576359788545','AF1414570606245969920'),
+(1414570840352460801,'A202107121414542572461752320','2021-07-12 21:02:24',NULL,'',100.00,'WALLET',NULL,NULL,NULL,'1357582072222318592',100.00,'1376417684140326912','O202107121414541833840623617','AF1414570840334270464'),
+(1416228569043288065,'订单取消','2021-07-17 10:49:38',NULL,'',6001.00,'WALLET',NULL,NULL,NULL,'订单取消',6001.00,'1376417684140326912','O202107161415949355591925761','AF1416228568865701889'),
+(1416790953357066242,'订单取消','2021-07-19 00:04:21',NULL,'',2999.00,'WALLET',NULL,NULL,NULL,'订单取消',2999.00,'1376417684140326912','O202107181416789223851163650','AF1416790953150119937'),
+(1416796662094204929,'A202107191416796586385604608','2021-07-19 00:27:02',NULL,'',8.00,'WALLET',NULL,NULL,NULL,'1357582072222318592',8.00,'1376417684140326912','O202107161415928433187225601','AF1416796661878882304'),
+(1417288182014484482,'订单取消','2021-07-20 09:00:09',NULL,'',25.00,'WALLET',NULL,NULL,NULL,'订单取消',25.00,'1376417684140326912','O202107191416969208830361601','AF1417288181648195585'),
+(1417421306077716481,'订单取消','2021-07-20 17:49:08',NULL,'',105.68,'WALLET',NULL,NULL,NULL,'订单取消',105.68,'1417410661773021185','O202107201417421229257654273','AF1417421306009223169'),
+(1417772210970693634,'A202107211417743481266241536','2021-07-21 17:03:31',NULL,'',28.00,'WALLET',NULL,NULL,NULL,'其他原因',28.00,'1376417684140326912','O202107201417416238811840513','AF1417772210197626880'),
+(1417819937825886209,'A202107191417051238641434624','2021-07-21 20:13:10',NULL,'',3999.00,'WALLET',NULL,NULL,NULL,'1357583611645132800',3999.00,'1376417684140326912','O202107191416969160553922561','AF1417819937640022016'),
+(1418024028904660993,'A202107221418022579788054528','2021-07-22 09:44:09',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024026067959808'),
+(1418024041349160962,'A202107221418022579788054528','2021-07-22 09:44:12',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024031306645504'),
+(1418024042221576193,'A202107221418022579788054528','2021-07-22 09:44:12',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024032682377216'),
+(1418024043706359809,'A202107221418022579788054528','2021-07-22 09:44:12',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024033844199424'),
+(1418024044637495298,'A202107221418022579788054528','2021-07-22 09:44:13',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024034620145664'),
+(1418024046571069441,'A202107221418022579788054528','2021-07-22 09:44:13',NULL,'',4.00,'WALLET',NULL,NULL,NULL,'1357583504233201664',4.00,'1376417684140326912','O202107211417775790212251649','AF1418024037606490112'),
+(1418029274179608578,'A202107221418028450387591168','2021-07-22 10:04:59',NULL,'',35.00,'WALLET',NULL,NULL,NULL,'1357583649075101696',35.00,'1376417684140326912','O202107221418026320612294657','AF1418029274153091072'),
+(1418039576602386433,'A202107221418039526529433600','2021-07-22 10:45:56',NULL,'',99.00,'WALLET',NULL,NULL,NULL,'不按时发货',99.00,'1376417684140326912','O202107221418031041091731457','AF1418039576567480320'),
+(1418042481497673730,'A202107221418041424514908160','2021-07-22 10:57:28',NULL,'',22.00,'BANK_TRANSFER',NULL,NULL,NULL,'不按时发货',22.00,'1376417684140326912','O202107221418040719288827905','AF1418042481479516160'),
+(1418046254135709697,'A202107221418044435446366208','2021-07-22 11:12:28',NULL,'',0.01,'WALLET',NULL,NULL,NULL,'1357583504233201664',0.01,'1376417684140326912','O202107211417750086821085185','AF1418046253832339456'),
+(1418110905552769026,'订单取消','2021-07-22 15:29:22',NULL,'',4542.00,'WALLET',NULL,NULL,NULL,'订单取消',4542.00,'1376417684140326912','O202107221418110432379404289','AF1418110904997773313'),
+(1418476182404636673,'A202107231418475931839758336','2021-07-23 15:40:51',NULL,'',0.04,'WALLET',NULL,NULL,NULL,'1357582072222318592',0.04,'1417410661773021185','O202107231418475575734960129','AF1418476182147432448'),
+(1418479282708353025,'A202107231418477845465792512','2021-07-23 15:53:10',NULL,'',0.05,'WALLET',NULL,NULL,NULL,'1357582072222318592',0.05,'1376364798236688384','O202107231418477715463340033','AF1418479282514034688'),
+(1418481041388376065,'订单取消','2021-07-23 16:00:09',NULL,'',173.00,'WALLET',NULL,NULL,NULL,'订单取消',173.00,'1417410661773021185','O202107231418480404037369857','AF1418481041177313281'),
+(1418482403828342785,'A202107231418481790732992512','2021-07-23 16:05:34',NULL,'',74.00,'WALLET',NULL,NULL,NULL,'1357582072222318592',74.00,'1417410661773021185','O202107231418481317342871553','AF1418482403625664512'),
+(1418485608624726018,'A202107231418485026458173440','2021-07-23 16:18:18',NULL,'',25.00,'WALLET',NULL,NULL,NULL,'1357583611645132800',25.00,'1417410661773021185','O202107231418484538396377089','AF1418485608384299008'),
+(1419862628852080641,'订单取消','2021-07-27 11:30:05',NULL,'',400.00,'WECHAT',NULL,'4200001134202107272572957030','50301509192021072711007742739','订单取消',400.00,'1376364798236688384','O202107271419862526492934145','AF1419862624891305985'),
+(1419863014807740418,'订单取消','2021-07-27 11:31:37',NULL,'',20.00,'WECHAT',NULL,'4200001143202107278404200357','50300808992021072711008857159','订单取消',20.00,'1376364798236688384','O202107271419862948163092481','AF1419863011165732865'),
+(1419863461807300610,'订单取消','2021-07-27 11:33:24',NULL,'',20.00,'WECHAT',NULL,'4200001130202107278455560540','50300809182021072711001948883','订单取消',20.00,'1419863215450656769','O202107271419863388569206785','AF1419863458253373441'),
+(1420183181429354498,'A202107281420180325551570944','2021-07-28 08:43:51',NULL,'',37.00,'WALLET',NULL,NULL,NULL,'1357583611645132800',37.00,'1417410661773021185','O202107211417768313273974785','AF1420183181142786048'),
+(1420223892535156737,'订单取消','2021-07-28 11:25:37',NULL,'',3999.00,'WALLET',NULL,NULL,NULL,'订单取消',3999.00,'1376417684140326912','O202107281420223307713609729','AF1420223892286341121'),
+(1420678592455827457,'A202107231418484018264932352','2021-07-29 17:32:26',NULL,'',72.00,'WALLET',NULL,NULL,NULL,'1357582072222318592',72.00,'1417410661773021185','O202107231418483244378095617','AF1420678591628181504'),
+(1420679954212118530,'A202107291420649563278016512','2021-07-29 17:37:51','{\"code\":\"INVALID_REQUEST\",\"message\":\"订单已全额退款\"}','\0',1.00,'WECHAT',NULL,'4200001128202106255473720416',NULL,'地址或商品选择错误',1.00,'1384135843077160960','O202106251408332303037366273','AF1420679952310730752'),
+(1422463693200044033,'订单取消','2021-08-03 15:45:47',NULL,'',2999.00,'WALLET',NULL,NULL,NULL,'订单取消',2999.00,'1376417684140326912','O202108031422463513611206657','AF1422463692712181761'),
+(1422481437261836289,'订单取消','2021-08-03 16:56:18',NULL,'',222.00,'WALLET',NULL,NULL,NULL,'订单取消',222.00,'1376417684140326912','O202108031422481315780886529','AF1422481437231153153'),
+(1422885825917550593,'A202108041422885327135047680','2021-08-04 19:43:11',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357582072222318592',11.00,'1376364798236688384','O202108041422884479327797249','AF1422885825904902144'),
+(1422889120111329282,'A202108041422889043984646144','2021-08-04 19:56:17',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357583466371219456',11.00,'1376364798236688384','O202108041422887693158711297','AF1422889120111263744'),
+(1422889973278904321,'A202108041422889805787693056','2021-08-04 19:59:40',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357582072222318592',11.00,'1376364798236688384','O202108041422888520711667713','AF1422889973257863168'),
+(1423073272781611010,'A202108051423073194272620544','2021-08-05 08:08:02',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357583466371219456',11.00,'1376364798236688384','O202108051423072831410798593','AF1423073272764825600'),
+(1423074096756826113,'A202108051423073997523779584','2021-08-05 08:11:19',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357582072222318592',11.00,'1376364798236688384','O202108051423071875822518273','AF1423074096756817920'),
+(1423075015795941377,'A202108051423074927052849152','2021-08-05 08:14:58',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357582072222318592',11.00,'1376364798236688384','O202108051423074256861790209','AF1423075015795933184'),
+(1423214064020013058,'A202108051423213888031162368','2021-08-05 17:27:30',NULL,'',11.00,'BANK_TRANSFER',NULL,NULL,NULL,'1357582072222318592',11.00,'1376364798236688384','O202108051423213103734063105','AF1423214064007380992'),
+(1425804148053405697,'A202108121425804030306680832','2021-08-12 20:59:34',NULL,'',4999.00,'WALLET',NULL,NULL,NULL,'1357583466371219456',4999.00,'1376364798236688384','O202108121425803593843212289','AF1425804146996412416'),
+(1425804156467179522,'A202108121425804030306680832','2021-08-12 20:59:36',NULL,'',4999.00,'WALLET',NULL,NULL,NULL,'1357583466371219456',4999.00,'1376364798236688384','O202108121425803593843212289','AF1425804154630045696'),
+(1425804157012439041,'A202108121425804030306680832','2021-08-12 20:59:36',NULL,'',4999.00,'WALLET',NULL,NULL,NULL,'1357583466371219456',4999.00,'1376364798236688384','O202108121425803593843212289','AF1425804155385020416'),
+(1425804157863882754,'A202108121425804030306680832','2021-08-12 20:59:36',NULL,'',4999.00,'WALLET',NULL,NULL,NULL,'1357583466371219456',4999.00,'1376364798236688384','O202108121425803593843212289','AF1425804156228075520'),
+(1432889744930066433,'订单取消','2021-09-01 10:15:12',NULL,'',222.00,'WALLET',NULL,NULL,NULL,'订单取消',222.00,'1376417684140326912','O202108311432638630068748288','AF1432889744395599873'),
+(1433003975447265281,'订单取消','2021-09-01 17:49:06',NULL,'',3232.00,'WALLET',NULL,NULL,NULL,'订单取消',3232.00,'1376417684140326912','O202109011433003944719679488','AF1433003975119994880'),
+(1433005128717172737,'订单取消','2021-09-01 17:53:41',NULL,'',3232.00,'WALLET',NULL,NULL,NULL,'订单取消',3232.00,'1376417684140326912','O202109011433005088988725249','AF1433005128348073985'),
+(1433005806130823169,'订单取消','2021-09-01 17:56:23',NULL,'',3232.00,'WALLET',NULL,NULL,NULL,'订单取消',3232.00,'1376417684140326912','O202109011433005532674785281','AF1433005806038548481'),
+(1762420795195437058,'订单取消','2024-02-27 18:13:56',NULL,'\0',0.01,'WECHAT',NULL,'4200002127202402275105897237',NULL,'订单取消',0.01,'1760506655772745728','O202402271762417590391775233','AF1762420788632469504'),
+(1762765840385744897,'订单取消','2024-02-28 17:05:02',NULL,'\0',0.01,'WECHAT',NULL,'4200002097202402286985212343',NULL,'订单取消',0.01,'1760506655772745728','O202402281762755923408732160','AF1762765834108719104'),
+(1762794929976934402,'订单取消','2024-02-28 19:00:37',NULL,'\0',0.01,'WECHAT',NULL,'4200002093202402289057481786',NULL,'订单取消',0.01,'1760506655772745728','O202402281762782855487787008','AF1762794923406401536'),
+(1762794937098862594,'订单取消','2024-02-28 19:00:39',NULL,'\0',0.01,'WECHAT',NULL,'4200002104202402287869685946',NULL,'订单取消',0.01,'1760506655772745728','O202402281762765595725443072','AF1762794933258821632'),
+(1762794958313652226,'订单取消','2024-02-28 19:00:44',NULL,'\0',0.01,'WECHAT',NULL,'4200002100202402272613133119',NULL,'订单取消',0.01,'1760506655772745728','O202402271762479177870065665','AF1762794953710247936'),
+(1763508787733516290,'订单取消','2024-03-01 18:17:14',NULL,'\0',0.01,'WECHAT',NULL,'4200002131202403014232640069',NULL,'订单取消',0.01,'1763445260443086848','O202403011763508695478935553','AF1763508776445788160'),
+(1763536660016013314,'订单取消','2024-03-01 20:07:59',NULL,'\0',1.00,'WECHAT',NULL,'4200002132202403017480693737',NULL,'订单取消',1.00,'1760506655772745728','O202403011763506464419586049','AF1763536647654711296'),
+(1763754739153211394,'订单取消','2024-03-02 10:34:33',NULL,'\0',0.01,'WECHAT',NULL,'4200002138202403026709954588',NULL,'订单取消',0.01,'1763445260443086848','O202403021763754681325686785','AF1763754732974342144'),
+(1763758868986564610,'订单取消','2024-03-02 10:50:58',NULL,'\0',0.01,'WECHAT',NULL,'4200002125202403027153488690',NULL,'订单取消',0.01,'1763445260443086848','O202403021763758687942971393','AF1763758865345249280'),
+(1763761713278324737,'订单取消','2024-03-02 11:02:16',NULL,'\0',0.01,'WECHAT',NULL,'4200002124202403023182270092',NULL,'订单取消',0.01,'1763445260443086848','O202403021763761610949234689','AF1763761709741867008'),
+(1763858878650560514,'订单取消','2024-03-02 17:28:22',NULL,'\0',0.01,'WECHAT',NULL,'4200002182202403024892634864',NULL,'订单取消',0.01,'1763513778077802496','O202403021763857622452105217','AF1763858867048914944'),
+(1763871022771253249,'订单取消','2024-03-02 18:16:38',NULL,'\0',0.01,'WECHAT',NULL,'4200002127202403028276103785',NULL,'订单取消',0.01,'1762357194519412736','O202403021763870886670069761','AF1763871017616252928'),
+(1763957451241205761,'订单取消','2024-03-03 00:00:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002105202403021012816138',NULL,'订单取消',0.01,'1763513778077802496','O202403021763753879227961345','AF1763957447046701056'),
+(1763957452021346306,'订单取消','2024-03-03 00:00:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002178202403026989984295',NULL,'订单取消',0.01,'1763513778077802496','O202403021763754401578192897','AF1763957447000563712'),
+(1763957452486914049,'订单取消','2024-03-03 00:00:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002114202403022721044141',NULL,'订单取消',0.01,'1763513778077802496','O202403021763754972779483137','AF1763957447097032704'),
+(1764113045273096193,'订单取消','2024-03-03 10:18:20',NULL,'\0',0.10,'WECHAT',NULL,'4200001925202403017969193908',NULL,'订单取消',0.10,'1760506655772745728','O202403011763489072918294529','AF1764113041112145920'),
+(1764116659433549826,'订单取消','2024-03-03 10:32:42',NULL,'\0',0.01,'WECHAT',NULL,'4200002195202403030991765999',NULL,'订单取消',0.01,'1762357194519412736','O202403031764113508512968705','AF1764116654559567872'),
+(1764165658807021570,'订单取消','2024-03-03 13:47:24',NULL,'\0',0.02,'WECHAT',NULL,'4200002132202403017480693737',NULL,'订单取消',0.02,'1760506655772745728','O202403011763506464419586050','AF1764165655069696000'),
+(1764165683893153793,'订单取消','2024-03-03 13:47:30',NULL,'\0',0.01,'WECHAT',NULL,'4200002092202403016187866263',NULL,'订单取消',0.01,'1760506655772745728','O202403011763485677402714112','AF1764165680327794688'),
+(1764165697482698754,'订单取消','2024-03-03 13:47:34',NULL,'\0',0.01,'WECHAT',NULL,'4200002117202403019931474796',NULL,'订单取消',0.01,'1760506655772745728','O202403011763473454462558208','AF1764165694106083328'),
+(1764165714989723649,'订单取消','2024-03-03 13:47:38',NULL,'\0',0.01,'WECHAT',NULL,'4200002118202403019442297678',NULL,'订单取消',0.01,'1760506655772745728','O202403011763466805463035905','AF1764165711021711360'),
+(1764165724041031681,'订单取消','2024-03-03 13:47:40','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.10,'WECHAT',NULL,'4200002115202402299592565354',NULL,'订单取消',0.10,'1760506655772745728','O202402291763103029093482497','AF1764165721675243520'),
+(1764165739673202689,'订单取消','2024-03-03 13:47:44',NULL,'\0',0.01,'WECHAT',NULL,'4200002127202402296985194309',NULL,'订单取消',0.01,'1760506655772745728','O202402291763096076535435264','AF1764165735625498624'),
+(1764165756035182594,'订单取消','2024-03-03 13:47:48',NULL,'\0',0.01,'WECHAT',NULL,'4200002108202402287776230375',NULL,'订单取消',0.01,'1760506655772745728','O202402281762856663632764929','AF1764165752130084864'),
+(1764165763295522817,'订单取消','2024-03-03 13:47:49',NULL,'\0',0.01,'WECHAT',NULL,'4200002138202402283090533920',NULL,'订单取消',0.01,'1760506655772745728','O202402281762850097374330880','AF1764165759805661184'),
+(1764165779892383746,'订单取消','2024-03-03 13:47:53',NULL,'\0',0.01,'WECHAT',NULL,'4200002101202402289451000974',NULL,'订单取消',0.01,'1760506655772745728','O202402281762811229522419713','AF1764165776364773376'),
+(1764165787995779073,'订单取消','2024-03-03 13:47:55',NULL,'\0',0.01,'WECHAT',NULL,'4200002109202402289992244848',NULL,'订单取消',0.01,'1760506655772745728','O202402281762801944625176577','AF1764165784715632640'),
+(1764165802705203201,'订单取消','2024-03-03 13:47:59',NULL,'\0',0.01,'WECHAT',NULL,'4200002100202402281665206005',NULL,'订单取消',0.01,'1760506655772745728','O202402281762794809270996992','AF1764165798879797248'),
+(1764165813862051842,'订单取消','2024-03-03 13:48:01','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200001925202402270662238863',NULL,'订单取消',0.01,'1760506655772745728','O202402271762474162703007745','AF1764165811936665600'),
+(1764165822431014914,'订单取消','2024-03-03 13:48:03','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002131202402273040132964',NULL,'订单取消',0.01,'1760506655772745728','O202402271762464758238728192','AF1764165820480462848'),
+(1764165830689599490,'订单取消','2024-03-03 13:48:05','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002122202402272730982454',NULL,'订单取消',0.01,'1760506655772745728','O202402271762459452544831489','AF1764165828894236672'),
+(1764165846871224321,'订单取消','2024-03-03 13:48:09','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002121202402275282053195',NULL,'订单取消',0.01,'1760506655772745728','O202402271762437143683375105','AF1764165845008752640'),
+(1764165867943407617,'订单取消','2024-03-03 13:48:14','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002125202402277866932388',NULL,'订单取消',0.01,'1760506655772745728','O202402271762311010484420609','AF1764165865552453632'),
+(1764165876105523201,'订单取消','2024-03-03 13:48:16','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002094202402273277329549',NULL,'订单取消',0.01,'1760506655772745728','O202402271762363054805155841','AF1764165874083667968'),
+(1764165884578017281,'订单取消','2024-03-03 13:48:18','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002097202402277977808707',NULL,'订单取消',0.01,'1760506655772745728','O202402271762303853491847168','AF1764165882774265856'),
+(1764165967960780801,'订单取消','2024-03-03 13:48:38','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002183202403031531538722',NULL,'订单取消',0.01,'1763445260443086848','O202403031764162877555662849','AF1764165965687267328'),
+(1764166009123680258,'订单取消','2024-03-03 13:48:48','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002120202403039105267707',NULL,'订单取消',0.01,'1763445260443086848','O202403031764161683043049473','AF1764166006548176896'),
+(1764166593507667970,'订单取消','2024-03-03 13:51:07','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002101202403031094214266',NULL,'订单取消',0.01,'1764164190704164864','O202403031764164684646375425','AF1764166591141879808'),
+(1764166599983673345,'订单取消','2024-03-03 13:51:09','{\"code\":\"NOT_ENOUGH\",\"message\":\"基本账户余额不足，请充值后重新发起\"}','\0',0.01,'WECHAT',NULL,'4200002127202403034331151892',NULL,'订单取消',0.01,'1764164190704164864','O202403031764164443641667585','AF1764166597957623808'),
+(1764168855898468354,'订单取消','2024-03-03 14:00:07',NULL,'\0',0.01,'WECHAT',NULL,'4200002138202403039796410269',NULL,'订单取消',0.01,'1763445260443086848','O202403031764166763746091009','AF1764168851385196544'),
+(1764168859404906497,'订单取消','2024-03-03 14:00:07',NULL,'\0',0.01,'WECHAT',NULL,'4200002182202403031664103657',NULL,'订单取消',0.01,'1763445260443086848','O202403031764167883994357761','AF1764168854186991616'),
+(1764168863100088322,'订单取消','2024-03-03 14:00:08','{\"code\":\"INVALID_REQUEST\",\"message\":\"申请退款金额超过订单可退金额\"}','\0',0.01,'WECHAT',NULL,'4200002138202403039796410269',NULL,'订单取消',0.01,'1763445260443086848','O202403031764166763746091009','AF1764168859966742528'),
+(1764168864974942210,'订单取消','2024-03-03 14:00:09',NULL,'\0',0.01,'WECHAT',NULL,'4200002129202403033269843450',NULL,'订单取消',0.01,'1760506655772745728','O202403031764168053616205825','AF1764168858083500032'),
+(1764168867592187905,'订单取消','2024-03-03 14:00:09',NULL,'\0',0.01,'WECHAT',NULL,'4200002133202403039563400978',NULL,'订单取消',0.01,'1762357194519412736','O202403031764167311614468097','AF1764168861946454016'),
+(1764168874030444545,'订单取消','2024-03-03 14:00:11','{\"code\":\"INVALID_REQUEST\",\"message\":\"申请退款金额超过订单可退金额\"}','\0',0.01,'WECHAT',NULL,'4200002182202403031664103657',NULL,'订单取消',0.01,'1763445260443086848','O202403031764167883994357761','AF1764168871874371584'),
+(1764168874189828098,'订单取消','2024-03-03 14:00:11','{\"code\":\"INVALID_REQUEST\",\"message\":\"订单已全额退款\"}','\0',0.01,'WECHAT',NULL,'4200002138202403039796410269',NULL,'订单取消',0.01,'1763445260443086848','O202403031764166763746091009','AF1764168868778975232'),
+(1764171090996932609,'订单取消','2024-03-03 14:08:59',NULL,'\0',0.02,'WECHAT',NULL,'4200002131202403036244671631',NULL,'订单取消',0.02,'1763445260443086848','O202403031764170662230024193','AF1764171087368658944'),
+(1764173432131596290,'订单取消','2024-03-03 14:18:18',NULL,'\0',0.02,'WECHAT',NULL,'4200002138202403030973272355',NULL,'订单取消',0.02,'1763445260443086848','O202403031764173292524199937','AF1764173428876615680'),
+(1764175639665094657,'订单取消','2024-03-03 14:27:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002101202403031620722421',NULL,'订单取消',0.01,'1760506655772745728','O202403031764114979551850497','AF1764175632421330944'),
+(1764175756757479425,'订单取消','2024-03-03 14:27:32',NULL,'\0',0.02,'WECHAT',NULL,'4200002176202403038062486488',NULL,'订单取消',0.02,'1762357194519412736','O202403031764171182399217664','AF1764175751044636672'),
+(1764175773467586561,'订单取消','2024-03-03 14:27:36',NULL,'\0',0.01,'WECHAT',NULL,'4200002103202403036025770857',NULL,'订单取消',0.01,'1762357194519412736','O202403031764170477001170945','AF1764175769000452096'),
+(1764178324074180609,'订单取消','2024-03-03 14:37:44',NULL,'\0',0.01,'WECHAT',NULL,'4200002116202403039449953500',NULL,'订单取消',0.01,'1764164190704164864','O202403031764177616893566977','AF1764178319242141696'),
+(1764180168712302593,'订单取消','2024-03-03 14:45:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002196202403033509962116',NULL,'订单取消',0.01,'1763445260443086848','O202403031764177801644269569','AF1764180164681375744'),
+(1764180169047846914,'订单取消','2024-03-03 14:45:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002100202403039921957396',NULL,'订单取消',0.01,'1763445260443086848','O202403031764177721428205569','AF1764180164643627008'),
+(1764180169119150081,'订单取消','2024-03-03 14:45:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002130202403039614457544',NULL,'订单取消',0.01,'1762357194519412736','O202403031764176646402924545','AF1764180164131921920'),
+(1764181706012798978,'订单取消','2024-03-03 14:51:10',NULL,'\0',0.01,'WECHAT',NULL,'4200002199202403032442649261',NULL,'订单取消',0.01,'1763445260443086848','O202403031764174189811654657','AF1764181701885403136'),
+(1764182722775003138,'订单取消','2024-03-03 14:55:13',NULL,'\0',0.01,'WECHAT',NULL,'4200002128202403033278601350',NULL,'订单取消',0.01,'1762357194519412736','O202403031764181833385435137','AF1764182718270119936'),
+(1764182884872269826,'订单取消','2024-03-03 14:55:51',NULL,'\0',0.01,'WECHAT',NULL,'4200002198202403036213833533',NULL,'订单取消',0.01,'1763445260443086848','O202403031764182462262599681','AF1764182881386602496'),
+(1764196790223155202,'订单取消','2024-03-03 15:51:07',NULL,'\0',0.01,'WECHAT',NULL,'4200002121202403036037494498',NULL,'订单取消',0.01,'1763445260443086848','O202403031764193874959634433','AF1764196782560223232'),
+(1764196790646779906,'订单取消','2024-03-03 15:51:07',NULL,'\0',0.01,'WECHAT',NULL,'4200002199202403033855205861',NULL,'订单取消',0.01,'1760506655772745728','O202403031764182068736221185','AF1764196782644109312'),
+(1764196791745687554,'订单取消','2024-03-03 15:51:07',NULL,'\0',0.01,'WECHAT',NULL,'4200002138202403032757414886',NULL,'订单取消',0.01,'1762357194519412736','O202403031764188918240198657','AF1764196782514085888'),
+(1764209110097768450,'订单取消','2024-03-03 16:40:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002177202403038355756951',NULL,'订单取消',0.01,'1763445260443086848','O202403031764206754123714561','AF1764209106239070208'),
+(1764209110986960897,'订单取消','2024-03-03 16:40:04',NULL,'\0',0.01,'WECHAT',NULL,'4200002118202403039511574292',NULL,'订单取消',0.01,'1762357194519412736','O202403031764207572935741441','AF1764209106155184128'),
+(1764209113490960385,'订单取消','2024-03-03 16:40:05',NULL,'\0',0.01,'WECHAT',NULL,'4200002183202403030248395976',NULL,'订单取消',0.01,'1760506655772745728','O202403031764208509267972097','AF1764209108357193728'),
+(1764253790709657601,'订单取消','2024-03-03 19:37:37',NULL,'\0',0.01,'WECHAT',NULL,'4200002138202403038841429416',NULL,'订单取消',0.01,'1763445260443086848','O202403031764253702717562880','AF1764253782962954240'),
+(1764258956473167873,'订单取消','2024-03-03 19:58:08',NULL,'\0',0.01,'WECHAT',NULL,'4200002190202403037941805922',NULL,'订单取消',0.01,'1760506655772745728','O202403031764248905952096257','AF1764258948453896192'),
+(1764258956699660290,'订单取消','2024-03-03 19:58:08',NULL,'\0',0.01,'WECHAT',NULL,'4200002180202403035571253060',NULL,'订单取消',0.01,'1763445260443086848','O202403031764256772583202817','AF1764258948609085440'),
+(1764258956737409026,'订单取消','2024-03-03 19:58:08',NULL,'\0',0.01,'WECHAT',NULL,'4200002125202403033241022754',NULL,'订单取消',0.01,'1760506655772745728','O202403031764244047412948993','AF1764258948730720256'),
+(1764277369702608898,'订单取消','2024-03-03 21:11:18',NULL,'\0',0.12,'WECHAT',NULL,'4200002122202403038703572092',NULL,'订单取消',0.12,'1760506655772745728','O202403031764241702138507265','AF1764277365122666496'),
+(1764292755001077761,'订单取消','2024-03-03 22:12:26',NULL,'\0',0.01,'WECHAT',NULL,'4200002124202403037117600398',NULL,'订单取消',0.01,'1763445260443086848','O202403031764291808846028801','AF1764292751616512000'),
+(1764461293238120449,'订单取消','2024-03-04 09:22:09',NULL,'\0',0.01,'WECHAT',NULL,'4200002186202403047733246491',NULL,'订单取消',0.01,'1762357194519412736','O202403041764459930400055297','AF1764461288175833088'),
+(1767091176405622785,'订单取消','2024-03-11 15:32:22',NULL,'\0',0.10,'WECHAT',NULL,'4200002204202403110836785193',NULL,'订单取消',0.10,'1760506655772745728','O202403111767090869064851457','AF1767091170186379264'),
+(1772817604795387905,'订单取消','2024-03-27 10:47:09',NULL,'\0',0.10,'WECHAT',NULL,'4200002220202403276091926747',NULL,'订单取消',0.10,'1772812170241363968','O202403271772814021502291969','AF1772817598727729152'),
+(1772826773132869634,'订单取消','2024-03-27 11:23:35',NULL,'\0',0.10,'WECHAT',NULL,'4200002194202403278362998841',NULL,'订单取消',0.10,'1772812170241363968','O202403271772817762230083584','AF1772826766540963840'),
+(1772827436986335233,'订单取消','2024-03-27 11:26:13',NULL,'\0',0.10,'WECHAT',NULL,'4200002182202403275848663755',NULL,'订单取消',0.10,'1772812170241363968','O202403271772827012813692929','AF1772827430167937024'),
+(1772829468275179521,'订单取消','2024-03-27 11:34:17',NULL,'\0',0.20,'WECHAT',NULL,'4200002219202403276904099279',NULL,'订单取消',0.20,'1772812170241363968','O202403271772827823958532097','AF1772829463386161152'),
+(1772866761044197378,'订单取消','2024-03-27 14:02:29',NULL,'\0',0.20,'WECHAT',NULL,'4200002193202403275548347086',NULL,'订单取消',0.20,'1772812170241363968','O202403271772866284807659521','AF1772866756884987904'),
+(1773951106731397122,'订单取消','2024-03-30 13:51:17',NULL,'\0',0.20,'WECHAT',NULL,'4200002184202403308332808267',NULL,'订单取消',0.20,'1772811738035113984','O202403301773894254200774657','AF1773951100739567616'),
+(1774012220831879170,'订单取消','2024-03-30 17:54:08',NULL,'\0',0.10,'WECHAT',NULL,'4200002200202403305491834080',NULL,'订单取消',0.10,'1772811738035113984','O202403301773958365601259520','AF1774012216534548480'),
+(1782614879746789377,'订单取消','2024-04-23 11:38:01',NULL,'\0',0.01,'WECHAT',NULL,'4200002217202404232725841759',NULL,'订单取消',0.01,'1772811738035113984','O202404231782613921913266177','AF1782614873646972928'),
+(1783077195571474434,'订单取消','2024-04-24 18:15:06',NULL,'\0',98.00,'WECHAT',NULL,'4200002190202404242355818691',NULL,'订单取消',98.00,'1770371312023560192','O202404241783077013042450433','AF1783077189295501312'),
+(1783077831859974145,'订单取消','2024-04-24 18:17:38',NULL,'\0',98.00,'WECHAT',NULL,'4200002200202404247060579159',NULL,'订单取消',98.00,'1770371312023560192','O202404241783077371626082305','AF1783077827169447936'),
+(1787312914250768386,'订单取消','2024-05-06 10:46:20',NULL,'\0',0.01,'WECHAT',NULL,'4200002213202405069612431257',NULL,'订单取消',0.01,'1764560948177801216','O202405061787312833299546113','AF1787312908172062720');
+
+/*Table structure for table `li_setting` */
+
+DROP TABLE IF EXISTS `li_setting`;
+
+CREATE TABLE `li_setting` (
+  `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '创建者',
+  `create_time` datetime(6) DEFAULT NULL COMMENT '创建时间',
+  `delete_flag` bit(1) DEFAULT NULL COMMENT '删除标志 true/false 删除/未删除',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '更新者',
+  `update_time` datetime(6) DEFAULT NULL COMMENT '更新时间',
+  `setting_value` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin COMMENT '配置值value',
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC;
+
+/*Data for the table `li_setting` */
+
+insert  into `li_setting`(`id`,`create_by`,`create_time`,`delete_flag`,`update_by`,`update_time`,`setting_value`) values 
+('ALIPAY_PAYMENT','admin','2021-02-27 07:20:11.914000','\0','admin','2021-09-15 11:57:38.683000','{\"privateKey\":\"privateKey\",\"alipayPublicCertPath\":\"/home/crt/lili-alipay/alipayCertPublicKey_RSA2.crt\",\"certPath\":\"/home/crt/lili-alipay/appCertPublicKey_2021002107649773.crt\",\"appId\":\"appId\",\"rootCertPath\":\"/home/crt/lili-alipay/alipayRootCert.crt\"}'),
+('BASE_SETTING','admin','2021-01-21 13:46:35.348000','\0','admin','2022-10-12 19:10:04.355000','{\"staticPageAddress\":\"https://pickmall.cn/1\",\"storeSideLogo\":\"https://cdn.pickmall.cn/cdn/logo/logo2.png\",\"icp\":\"icp\",\"domainLogo\":\"https://cdn.pickmall.cn/cdn/logo/logo2.png\",\"siteName\":\"lilishop\",\"buyerSideLogo\":\"https://cdn.pickmall.cn/cdn/logo/logo2.png\",\"staticPageWapAddress\":\"https://m.pickmall.cn/\"}'),
+('DISTRIBUTION_SETTING','admin','2021-01-22 02:56:44.099000','\0','admin','2024-05-07 12:44:44.714000','{\"distributionDay\":99,\"cashDay\":3,\"isOpen\":true}'),
+('ES_SIGN','admin','2021-01-22 02:56:44.099000','\0','admin','2021-01-22 02:56:44.099000','{\"secretKey\":\"111\"}'),
+('GOODS_SETTING','admin','2020-12-14 10:48:04.000000','\0','admin','2024-02-29 09:29:48.453000','{\"goodsCheck\":\"true\",\"smallPictureWidth\":\"200\",\"smallPictureHeight\":\"200\",\"abbreviationPictureWidth\":\"400\",\"abbreviationPictureHeight\":\"400\",\"originalPictureWidth\":\"800\",\"originalPictureHeight\":\"800\"}'),
+('IM_SETTING','admin','2021-09-17 12:00:41.085000','\0','admin','2022-11-18 10:25:16.804000','{\"httpUrl\":\"https://www.baidu.com\"}'),
+('KUAIDI_SETTING','admin','2021-01-18 03:30:53.430000','\0','admin','2021-09-15 11:57:07.495000','{\"ebusinessID\":\"test\",\"appKey\":\"test\",\"reqURL\":\"test\"}'),
+('ORDER_SETTING','admin','2021-02-03 08:16:54.942000','\0','admin','2024-03-27 14:06:01.743000','{\"closeAfterSale\":\"0\",\"autoAfterSaleReview\":\"0\",\"autoEvaluation\":\"0\",\"closeComplaint\":\"0\",\"autoCancelAfterSale\":\"7\",\"autoCancel\":\"35\",\"autoReceive\":\"12\",\"autoAfterSaleComplete\":\"0\"}'),
+('OSS_SETTING','admin','2020-12-12 08:44:27.376000','\0','admin','2024-06-07 11:07:15.802000','{\"m_accessKey\":\"AKIAIOSFODNN7EXAMPLE\",\"type\":\"ALI_OSS\",\"m_frontUrl\":\"http://pg2481.com:9000\",\"aliyunOSSBucketName\":\"quyin-shopping-file\",\"aliyunOSSAccessKeyId\":\"LTAI5tRhR5Cz19FZ43mQLe1J\",\"m_secretKey\":\"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\",\"aliyunOSSEndPoint\":\"oss-cn-qingdao.aliyuncs.com\",\"m_bucketName\":\"lilishop\",\"tencentCOSEndPoint\":\"\",\"huaweicloudOBSBucketName\":\"\",\"aliyunOSSAccessKeySecret\":\"NoAIMGxzu1cJabSSxo25UhR1VJ4CyT\",\"m_endpoint\":\"http://pg2481.com:9000\"}'),
+('PAYMENT_SUPPORT','admin','2021-03-01 10:07:49.831000','\0','admin','2024-02-23 16:02:29.419000','{\"paymentSupportItems\":[{\"client\":\"H5\",\"supports\":[\"WALLET\",\"ALIPAY\",\"WECHAT\"]},{\"client\":\"PC\",\"supports\":[\"WECHAT\",\"ALIPAY\",\"WALLET\"]},{\"client\":\"WECHAT_MP\",\"supports\":[\"WALLET\",\"WECHAT\"]},{\"client\":\"APP\",\"supports\":[\"WECHAT\",\"ALIPAY\",\"WALLET\"]}]}'),
+('POINT_SETTING','admin','2021-02-26 07:57:39.629000','\0','admin','2021-09-26 16:03:56.043000','{\"money\":1,\"signIn\":2,\"comment\":24,\"pointSettingItems\":[],\"register\":10}'),
+('QQ_CONNECT','admin','2021-03-02 09:16:44.000000','\0','admin','2021-03-05 02:25:51.615000','{\"qqConnectSettingItemList\":[{\"clientType\":\"PC\",\"appId\":\"\",\"appKey\":\"\"},{\"clientType\":\"H5\",\"appId\":\"\",\"appKey\":\"\"}]}'),
+('SECKILL_SETTING','admin','2021-09-27 10:33:38.000000',NULL,'admin','2024-04-24 17:39:58.559000','{\"seckillRule\":\"秒杀规则测试11\",\"hours\":\"0,23\"}'),
+('SMS_SETTING','admin','2021-01-23 02:18:03.299000','\0','admin','2024-07-24 17:54:54.885000','{\"accessKeyId\":\"LTAI5tJNUahcFSfBkQEobH8o\",\"signName\":\"青岛趣饮商贸\",\"type\":\"ALI\",\"accessSecret\":\"5H6vEEGQkquOLmYe7X4nPFLF3BxNtZ\"}'),
+('WECHAT_CONNECT','admin','2021-03-02 09:17:10.000000','\0','admin','2024-03-06 16:12:27.747000','{\"wechatConnectSettingItems\":[{\"clientType\":\"PC\",\"appId\":\"\",\"appSecret\":\"\"},{\"clientType\":\"H5\",\"appId\":\"wx68828f3ea5391a72\",\"appSecret\":\"fbeb281d35d0efc27e04605d7767be31\"},{\"clientType\":\"WECHAT_MP\",\"appId\":\"wx4a4f6ba200af3404\",\"appSecret\":\"e20f3c76ccf8faab4b09df151a0cb727\"}]}'),
+('WECHAT_PAYMENT','admin','2021-02-27 07:18:13.767000','\0','admin','2024-03-07 14:55:56.742000','{\"mchId\":\"1487057862\",\"apiclient_key\":\"/opt/zf/apiclient_key.pem\",\"serialNumber\":\"70B730FCA530BC4A89464133C482CCA699151B49\",\"appId\":\"\",\"mpAppId\":\"wx4a4f6ba200af3404\",\"apiKey3\":\"WGQcD2eF3gH4iJ5kL6mN7oP8qR9sT0uV\",\"serviceAppId\":\"wx68828f3ea5391a72\",\"apiclient_cert_pem\":\"/opt/zf/apiclient_cert.pem\",\"apiclient_cert_p12\":\"/opt/zf/apiclient_cert.p12\"}'),
+('WITHDRAWAL_SETTING','admin','2021-02-21 09:34:41.153000','\0','admin','2024-03-12 09:59:27.984000','{\"type\":\"WECHAT\",\"apply\":false,\"minPrice\":0,\"wechatAppId\":\"wx4a4f6ba200af3404\"}');
+
+/*Table structure for table `sys_config` */
+
+DROP TABLE IF EXISTS `sys_config`;
+
+CREATE TABLE `sys_config` (
+  `config_id` int NOT NULL AUTO_INCREMENT COMMENT '参数主键',
+  `config_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '参数名称',
+  `config_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '参数键名',
+  `config_value` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '参数键值',
+  `config_type` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N' COMMENT '系统内置（Y是 N否）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`config_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='参数配置表';
+
+/*Data for the table `sys_config` */
+
+insert  into `sys_config`(`config_id`,`config_name`,`config_key`,`config_value`,`config_type`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'主框架页-默认皮肤样式名称','sys.index.skinName','skin-blue','Y','admin','2024-10-25 10:25:08','',NULL,'蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow'),
+(2,'用户管理-账号初始密码','sys.user.initPassword','123456','Y','admin','2024-10-25 10:25:08','',NULL,'初始化密码 123456'),
+(3,'主框架页-侧边栏主题','sys.index.sideTheme','theme-dark','Y','admin','2024-10-25 10:25:08','',NULL,'深色主题theme-dark，浅色主题theme-light'),
+(4,'账号自助-验证码开关','sys.account.captchaEnabled','true','Y','admin','2024-10-25 10:25:08','',NULL,'是否开启验证码功能（true开启，false关闭）'),
+(5,'账号自助-是否开启用户注册功能','sys.account.registerUser','false','Y','admin','2024-10-25 10:25:08','',NULL,'是否开启注册用户功能（true开启，false关闭）'),
+(6,'用户登录-黑名单列表','sys.login.blackIPList','','Y','admin','2024-10-25 10:25:08','',NULL,'设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）');
+
+/*Table structure for table `sys_dept` */
+
+DROP TABLE IF EXISTS `sys_dept`;
+
+CREATE TABLE `sys_dept` (
+  `dept_id` bigint NOT NULL AUTO_INCREMENT COMMENT '部门id',
+  `parent_id` bigint DEFAULT '0' COMMENT '父部门id',
+  `ancestors` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '祖级列表',
+  `dept_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '部门名称',
+  `order_num` int DEFAULT '0' COMMENT '显示顺序',
+  `leader` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '负责人',
+  `phone` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '联系电话',
+  `email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '邮箱',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '部门状态（0正常 1停用）',
+  `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  PRIMARY KEY (`dept_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=200 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='部门表';
+
+/*Data for the table `sys_dept` */
+
+insert  into `sys_dept`(`dept_id`,`parent_id`,`ancestors`,`dept_name`,`order_num`,`leader`,`phone`,`email`,`status`,`del_flag`,`create_by`,`create_time`,`update_by`,`update_time`) values 
+(100,0,'0','若依科技',0,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(101,100,'0,100','深圳总公司',1,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(102,100,'0,100','长沙分公司',2,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(103,101,'0,100,101','研发部门',1,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(104,101,'0,100,101','市场部门',2,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(105,101,'0,100,101','测试部门',3,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(106,101,'0,100,101','财务部门',4,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(107,101,'0,100,101','运维部门',5,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(108,102,'0,100,102','市场部门',1,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL),
+(109,102,'0,100,102','财务部门',2,'若依','15888888888','ry@qq.com','0','0','admin','2024-10-25 10:25:03','',NULL);
+
+/*Table structure for table `sys_dict_data` */
+
+DROP TABLE IF EXISTS `sys_dict_data`;
+
+CREATE TABLE `sys_dict_data` (
+  `dict_code` bigint NOT NULL AUTO_INCREMENT COMMENT '字典编码',
+  `dict_sort` int DEFAULT '0' COMMENT '字典排序',
+  `dict_label` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典标签',
+  `dict_value` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典键值',
+  `dict_type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典类型',
+  `css_class` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '样式属性（其他样式扩展）',
+  `list_class` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格回显样式',
+  `is_default` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'N' COMMENT '是否默认（Y是 N否）',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '状态（0正常 1停用）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`dict_code`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='字典数据表';
+
+/*Data for the table `sys_dict_data` */
+
+insert  into `sys_dict_data`(`dict_code`,`dict_sort`,`dict_label`,`dict_value`,`dict_type`,`css_class`,`list_class`,`is_default`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,1,'男','0','sys_user_sex','','','Y','0','admin','2024-10-25 10:25:07','',NULL,'性别男'),
+(2,2,'女','1','sys_user_sex','','','N','0','admin','2024-10-25 10:25:07','',NULL,'性别女'),
+(3,3,'未知','2','sys_user_sex','','','N','0','admin','2024-10-25 10:25:07','',NULL,'性别未知'),
+(4,1,'显示','0','sys_show_hide','','primary','Y','0','admin','2024-10-25 10:25:07','',NULL,'显示菜单'),
+(5,2,'隐藏','1','sys_show_hide','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'隐藏菜单'),
+(6,1,'正常','0','sys_normal_disable','','primary','Y','0','admin','2024-10-25 10:25:07','',NULL,'正常状态'),
+(7,2,'停用','1','sys_normal_disable','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'停用状态'),
+(8,1,'正常','0','sys_job_status','','primary','Y','0','admin','2024-10-25 10:25:07','',NULL,'正常状态'),
+(9,2,'暂停','1','sys_job_status','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'停用状态'),
+(10,1,'默认','DEFAULT','sys_job_group','','','Y','0','admin','2024-10-25 10:25:07','',NULL,'默认分组'),
+(11,2,'系统','SYSTEM','sys_job_group','','','N','0','admin','2024-10-25 10:25:07','',NULL,'系统分组'),
+(12,1,'是','Y','sys_yes_no','','primary','Y','0','admin','2024-10-25 10:25:07','',NULL,'系统默认是'),
+(13,2,'否','N','sys_yes_no','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'系统默认否'),
+(14,1,'通知','1','sys_notice_type','','warning','Y','0','admin','2024-10-25 10:25:07','',NULL,'通知'),
+(15,2,'公告','2','sys_notice_type','','success','N','0','admin','2024-10-25 10:25:07','',NULL,'公告'),
+(16,1,'正常','0','sys_notice_status','','primary','Y','0','admin','2024-10-25 10:25:07','',NULL,'正常状态'),
+(17,2,'关闭','1','sys_notice_status','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'关闭状态'),
+(18,99,'其他','0','sys_oper_type','','info','N','0','admin','2024-10-25 10:25:07','',NULL,'其他操作'),
+(19,1,'新增','1','sys_oper_type','','info','N','0','admin','2024-10-25 10:25:07','',NULL,'新增操作'),
+(20,2,'修改','2','sys_oper_type','','info','N','0','admin','2024-10-25 10:25:07','',NULL,'修改操作'),
+(21,3,'删除','3','sys_oper_type','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'删除操作'),
+(22,4,'授权','4','sys_oper_type','','primary','N','0','admin','2024-10-25 10:25:07','',NULL,'授权操作'),
+(23,5,'导出','5','sys_oper_type','','warning','N','0','admin','2024-10-25 10:25:07','',NULL,'导出操作'),
+(24,6,'导入','6','sys_oper_type','','warning','N','0','admin','2024-10-25 10:25:07','',NULL,'导入操作'),
+(25,7,'强退','7','sys_oper_type','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'强退操作'),
+(26,8,'生成代码','8','sys_oper_type','','warning','N','0','admin','2024-10-25 10:25:07','',NULL,'生成操作'),
+(27,9,'清空数据','9','sys_oper_type','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'清空操作'),
+(28,1,'成功','0','sys_common_status','','primary','N','0','admin','2024-10-25 10:25:07','',NULL,'正常状态'),
+(29,2,'失败','1','sys_common_status','','danger','N','0','admin','2024-10-25 10:25:07','',NULL,'停用状态');
+
+/*Table structure for table `sys_dict_type` */
+
+DROP TABLE IF EXISTS `sys_dict_type`;
+
+CREATE TABLE `sys_dict_type` (
+  `dict_id` bigint NOT NULL AUTO_INCREMENT COMMENT '字典主键',
+  `dict_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典名称',
+  `dict_type` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '字典类型',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '状态（0正常 1停用）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`dict_id`) USING BTREE,
+  UNIQUE KEY `dict_type` (`dict_type`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='字典类型表';
+
+/*Data for the table `sys_dict_type` */
+
+insert  into `sys_dict_type`(`dict_id`,`dict_name`,`dict_type`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'用户性别','sys_user_sex','0','admin','2024-10-25 10:25:07','',NULL,'用户性别列表'),
+(2,'菜单状态','sys_show_hide','0','admin','2024-10-25 10:25:07','',NULL,'菜单状态列表'),
+(3,'系统开关','sys_normal_disable','0','admin','2024-10-25 10:25:07','',NULL,'系统开关列表'),
+(4,'任务状态','sys_job_status','0','admin','2024-10-25 10:25:07','',NULL,'任务状态列表'),
+(5,'任务分组','sys_job_group','0','admin','2024-10-25 10:25:07','',NULL,'任务分组列表'),
+(6,'系统是否','sys_yes_no','0','admin','2024-10-25 10:25:07','',NULL,'系统是否列表'),
+(7,'通知类型','sys_notice_type','0','admin','2024-10-25 10:25:07','',NULL,'通知类型列表'),
+(8,'通知状态','sys_notice_status','0','admin','2024-10-25 10:25:07','',NULL,'通知状态列表'),
+(9,'操作类型','sys_oper_type','0','admin','2024-10-25 10:25:07','',NULL,'操作类型列表'),
+(10,'系统状态','sys_common_status','0','admin','2024-10-25 10:25:07','',NULL,'登录状态列表');
+
+/*Table structure for table `sys_emergency_contact` */
+
+DROP TABLE IF EXISTS `sys_emergency_contact`;
+
+CREATE TABLE `sys_emergency_contact` (
+  `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主键',
+  `emergency_contact_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '紧急联系人姓名',
+  `emergency_contact_phone` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '紧急联系人电话',
+  `level` int DEFAULT NULL COMMENT '排序字段',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `unique_phone` (`emergency_contact_phone`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='紧急联系人';
+
+/*Data for the table `sys_emergency_contact` */
+
+insert  into `sys_emergency_contact`(`id`,`emergency_contact_name`,`emergency_contact_phone`,`level`,`create_time`) values 
+('21341412412','张三','13938041104',1,'2024-10-25 10:54:21'),
+('50795c0c4e952cf43171819ff8e0a147','lisi','13938045500',2,'2024-10-28 17:50:18');
+
+/*Table structure for table `sys_job` */
+
+DROP TABLE IF EXISTS `sys_job`;
+
+CREATE TABLE `sys_job` (
+  `job_id` bigint NOT NULL AUTO_INCREMENT COMMENT '任务ID',
+  `job_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '任务名称',
+  `job_group` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DEFAULT' COMMENT '任务组名',
+  `invoke_target` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调用目标字符串',
+  `cron_expression` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT 'cron执行表达式',
+  `misfire_policy` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '3' COMMENT '计划执行错误策略（1立即执行 2执行一次 3放弃执行）',
+  `concurrent` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '1' COMMENT '是否并发执行（0允许 1禁止）',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '状态（0正常 1暂停）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '备注信息',
+  PRIMARY KEY (`job_id`,`job_name`,`job_group`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='定时任务调度表';
+
+/*Data for the table `sys_job` */
+
+insert  into `sys_job`(`job_id`,`job_name`,`job_group`,`invoke_target`,`cron_expression`,`misfire_policy`,`concurrent`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'系统默认（无参）','DEFAULT','ryTask.ryNoParams','0/10 * * * * ?','3','1','1','admin','2024-10-25 10:25:08','',NULL,''),
+(2,'系统默认（有参）','DEFAULT','ryTask.ryParams(\'ry\')','0/15 * * * * ?','3','1','1','admin','2024-10-25 10:25:08','',NULL,''),
+(3,'系统默认（多参）','DEFAULT','ryTask.ryMultipleParams(\'ry\', true, 2000L, 316.50D, 100)','0/20 * * * * ?','3','1','1','admin','2024-10-25 10:25:08','',NULL,'');
+
+/*Table structure for table `sys_job_log` */
+
+DROP TABLE IF EXISTS `sys_job_log`;
+
+CREATE TABLE `sys_job_log` (
+  `job_log_id` bigint NOT NULL AUTO_INCREMENT COMMENT '任务日志ID',
+  `job_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务名称',
+  `job_group` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务组名',
+  `invoke_target` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '调用目标字符串',
+  `job_message` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '日志信息',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '执行状态（0正常 1失败）',
+  `exception_info` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '异常信息',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  PRIMARY KEY (`job_log_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='定时任务调度日志表';
+
+/*Data for the table `sys_job_log` */
+
+/*Table structure for table `sys_logininfor` */
+
+DROP TABLE IF EXISTS `sys_logininfor`;
+
+CREATE TABLE `sys_logininfor` (
+  `info_id` bigint NOT NULL AUTO_INCREMENT COMMENT '访问ID',
+  `user_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '用户账号',
+  `ipaddr` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '登录IP地址',
+  `login_location` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '登录地点',
+  `browser` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '浏览器类型',
+  `os` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '操作系统',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '登录状态（0成功 1失败）',
+  `msg` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '提示消息',
+  `login_time` datetime DEFAULT NULL COMMENT '访问时间',
+  PRIMARY KEY (`info_id`) USING BTREE,
+  KEY `idx_sys_logininfor_s` (`status`) USING BTREE,
+  KEY `idx_sys_logininfor_lt` (`login_time`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=120 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='系统访问记录';
+
+/*Data for the table `sys_logininfor` */
+
+insert  into `sys_logininfor`(`info_id`,`user_name`,`ipaddr`,`login_location`,`browser`,`os`,`status`,`msg`,`login_time`) values 
+(100,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-25 10:27:57'),
+(101,'admin','127.0.0.1','内网IP','Chrome 13','Windows 10','0','登录成功','2024-10-25 10:41:59'),
+(102,'shixu','127.0.0.1','内网IP','Chrome 12','Windows 10','1','用户不存在/密码错误','2024-10-26 10:13:42'),
+(103,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','1','用户不存在/密码错误','2024-10-26 10:13:51'),
+(104,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','1','验证码错误','2024-10-26 10:13:55'),
+(105,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','1','用户不存在/密码错误','2024-10-26 10:14:05'),
+(106,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-26 10:14:24'),
+(107,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-28 10:13:45'),
+(108,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-28 10:25:48'),
+(109,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','1','验证码已失效','2024-10-28 10:25:49'),
+(110,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-28 11:06:18'),
+(111,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-28 14:43:58'),
+(112,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-28 15:24:32'),
+(113,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-30 16:32:26'),
+(114,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','退出成功','2024-10-30 16:32:35'),
+(115,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-30 16:32:52'),
+(116,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-31 15:28:37'),
+(117,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','退出成功','2024-10-31 15:30:30'),
+(118,'admin','127.0.0.1','内网IP','Chrome 12','Windows 10','0','登录成功','2024-10-31 15:30:37'),
+(119,'admin','127.0.0.1','内网IP','Chrome 14','Windows 10','0','登录成功','2025-11-04 16:34:45');
+
+/*Table structure for table `sys_menu` */
+
+DROP TABLE IF EXISTS `sys_menu`;
+
+CREATE TABLE `sys_menu` (
+  `menu_id` bigint NOT NULL AUTO_INCREMENT COMMENT '菜单ID',
+  `menu_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '菜单名称',
+  `parent_id` bigint DEFAULT '0' COMMENT '父菜单ID',
+  `order_num` int DEFAULT '0' COMMENT '显示顺序',
+  `path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '路由地址',
+  `component` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '组件路径',
+  `query` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '路由参数',
+  `route_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '路由名称',
+  `is_frame` int DEFAULT '1' COMMENT '是否为外链（0是 1否）',
+  `is_cache` int DEFAULT '0' COMMENT '是否缓存（0缓存 1不缓存）',
+  `menu_type` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '菜单类型（M目录 C菜单 F按钮）',
+  `visible` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '菜单状态（0显示 1隐藏）',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '菜单状态（0正常 1停用）',
+  `perms` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '权限标识',
+  `icon` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '#' COMMENT '菜单图标',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '备注',
+  PRIMARY KEY (`menu_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=2000 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='菜单权限表';
+
+/*Data for the table `sys_menu` */
+
+insert  into `sys_menu`(`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'系统管理',0,1,'system',NULL,'','',1,0,'M','0','0','','system','admin','2024-10-25 10:25:03','',NULL,'系统管理目录'),
+(2,'系统监控',0,2,'monitor',NULL,'','',1,0,'M','0','0','','monitor','admin','2024-10-25 10:25:03','',NULL,'系统监控目录'),
+(3,'系统工具',0,3,'tool',NULL,'','',1,0,'M','0','0','','tool','admin','2024-10-25 10:25:03','',NULL,'系统工具目录'),
+(4,'若依官网',0,4,'http://ruoyi.vip',NULL,'','',0,0,'M','0','0','','guide','admin','2024-10-25 10:25:03','',NULL,'若依官网地址'),
+(100,'用户管理',1,1,'user','system/user/index','','',1,0,'C','0','0','system:user:list','user','admin','2024-10-25 10:25:03','',NULL,'用户管理菜单'),
+(101,'角色管理',1,2,'role','system/role/index','','',1,0,'C','0','0','system:role:list','peoples','admin','2024-10-25 10:25:03','',NULL,'角色管理菜单'),
+(102,'菜单管理',1,3,'menu','system/menu/index','','',1,0,'C','0','0','system:menu:list','tree-table','admin','2024-10-25 10:25:03','',NULL,'菜单管理菜单'),
+(103,'部门管理',1,4,'dept','system/dept/index','','',1,0,'C','0','0','system:dept:list','tree','admin','2024-10-25 10:25:03','',NULL,'部门管理菜单'),
+(104,'岗位管理',1,5,'post','system/post/index','','',1,0,'C','0','0','system:post:list','post','admin','2024-10-25 10:25:03','',NULL,'岗位管理菜单'),
+(105,'字典管理',1,6,'dict','system/dict/index','','',1,0,'C','0','0','system:dict:list','dict','admin','2024-10-25 10:25:03','',NULL,'字典管理菜单'),
+(106,'参数设置',1,7,'config','system/config/index','','',1,0,'C','0','0','system:config:list','edit','admin','2024-10-25 10:25:03','',NULL,'参数设置菜单'),
+(107,'通知公告',1,8,'notice','system/notice/index','','',1,0,'C','0','0','system:notice:list','message','admin','2024-10-25 10:25:03','',NULL,'通知公告菜单'),
+(108,'日志管理',1,9,'log','','','',1,0,'M','0','0','','log','admin','2024-10-25 10:25:03','',NULL,'日志管理菜单'),
+(109,'在线用户',2,1,'online','monitor/online/index','','',1,0,'C','0','0','monitor:online:list','online','admin','2024-10-25 10:25:03','',NULL,'在线用户菜单'),
+(110,'定时任务',2,2,'job','monitor/job/index','','',1,0,'C','0','0','monitor:job:list','job','admin','2024-10-25 10:25:03','',NULL,'定时任务菜单'),
+(111,'数据监控',2,3,'druid','monitor/druid/index','','',1,0,'C','0','0','monitor:druid:list','druid','admin','2024-10-25 10:25:03','',NULL,'数据监控菜单'),
+(112,'服务监控',2,4,'server','monitor/server/index','','',1,0,'C','0','0','monitor:server:list','server','admin','2024-10-25 10:25:03','',NULL,'服务监控菜单'),
+(113,'缓存监控',2,5,'cache','monitor/cache/index','','',1,0,'C','0','0','monitor:cache:list','redis','admin','2024-10-25 10:25:03','',NULL,'缓存监控菜单'),
+(114,'缓存列表',2,6,'cacheList','monitor/cache/list','','',1,0,'C','0','0','monitor:cache:list','redis-list','admin','2024-10-25 10:25:03','',NULL,'缓存列表菜单'),
+(115,'表单构建',3,1,'build','tool/build/index','','',1,0,'C','0','0','tool:build:list','build','admin','2024-10-25 10:25:03','',NULL,'表单构建菜单'),
+(116,'代码生成',3,2,'gen','tool/gen/index','','',1,0,'C','0','0','tool:gen:list','code','admin','2024-10-25 10:25:03','',NULL,'代码生成菜单'),
+(117,'系统接口',3,3,'swagger','tool/swagger/index','','',1,0,'C','0','0','tool:swagger:list','swagger','admin','2024-10-25 10:25:03','',NULL,'系统接口菜单'),
+(500,'操作日志',108,1,'operlog','monitor/operlog/index','','',1,0,'C','0','0','monitor:operlog:list','form','admin','2024-10-25 10:25:03','',NULL,'操作日志菜单'),
+(501,'登录日志',108,2,'logininfor','monitor/logininfor/index','','',1,0,'C','0','0','monitor:logininfor:list','logininfor','admin','2024-10-25 10:25:03','',NULL,'登录日志菜单'),
+(1000,'用户查询',100,1,'','','','',1,0,'F','0','0','system:user:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1001,'用户新增',100,2,'','','','',1,0,'F','0','0','system:user:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1002,'用户修改',100,3,'','','','',1,0,'F','0','0','system:user:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1003,'用户删除',100,4,'','','','',1,0,'F','0','0','system:user:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1004,'用户导出',100,5,'','','','',1,0,'F','0','0','system:user:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1005,'用户导入',100,6,'','','','',1,0,'F','0','0','system:user:import','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1006,'重置密码',100,7,'','','','',1,0,'F','0','0','system:user:resetPwd','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1007,'角色查询',101,1,'','','','',1,0,'F','0','0','system:role:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1008,'角色新增',101,2,'','','','',1,0,'F','0','0','system:role:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1009,'角色修改',101,3,'','','','',1,0,'F','0','0','system:role:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1010,'角色删除',101,4,'','','','',1,0,'F','0','0','system:role:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1011,'角色导出',101,5,'','','','',1,0,'F','0','0','system:role:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1012,'菜单查询',102,1,'','','','',1,0,'F','0','0','system:menu:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1013,'菜单新增',102,2,'','','','',1,0,'F','0','0','system:menu:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1014,'菜单修改',102,3,'','','','',1,0,'F','0','0','system:menu:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1015,'菜单删除',102,4,'','','','',1,0,'F','0','0','system:menu:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1016,'部门查询',103,1,'','','','',1,0,'F','0','0','system:dept:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1017,'部门新增',103,2,'','','','',1,0,'F','0','0','system:dept:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1018,'部门修改',103,3,'','','','',1,0,'F','0','0','system:dept:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1019,'部门删除',103,4,'','','','',1,0,'F','0','0','system:dept:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1020,'岗位查询',104,1,'','','','',1,0,'F','0','0','system:post:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1021,'岗位新增',104,2,'','','','',1,0,'F','0','0','system:post:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1022,'岗位修改',104,3,'','','','',1,0,'F','0','0','system:post:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1023,'岗位删除',104,4,'','','','',1,0,'F','0','0','system:post:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1024,'岗位导出',104,5,'','','','',1,0,'F','0','0','system:post:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1025,'字典查询',105,1,'#','','','',1,0,'F','0','0','system:dict:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1026,'字典新增',105,2,'#','','','',1,0,'F','0','0','system:dict:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1027,'字典修改',105,3,'#','','','',1,0,'F','0','0','system:dict:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1028,'字典删除',105,4,'#','','','',1,0,'F','0','0','system:dict:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1029,'字典导出',105,5,'#','','','',1,0,'F','0','0','system:dict:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1030,'参数查询',106,1,'#','','','',1,0,'F','0','0','system:config:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1031,'参数新增',106,2,'#','','','',1,0,'F','0','0','system:config:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1032,'参数修改',106,3,'#','','','',1,0,'F','0','0','system:config:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1033,'参数删除',106,4,'#','','','',1,0,'F','0','0','system:config:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1034,'参数导出',106,5,'#','','','',1,0,'F','0','0','system:config:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1035,'公告查询',107,1,'#','','','',1,0,'F','0','0','system:notice:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1036,'公告新增',107,2,'#','','','',1,0,'F','0','0','system:notice:add','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1037,'公告修改',107,3,'#','','','',1,0,'F','0','0','system:notice:edit','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1038,'公告删除',107,4,'#','','','',1,0,'F','0','0','system:notice:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1039,'操作查询',500,1,'#','','','',1,0,'F','0','0','monitor:operlog:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1040,'操作删除',500,2,'#','','','',1,0,'F','0','0','monitor:operlog:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1041,'日志导出',500,3,'#','','','',1,0,'F','0','0','monitor:operlog:export','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1042,'登录查询',501,1,'#','','','',1,0,'F','0','0','monitor:logininfor:query','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1043,'登录删除',501,2,'#','','','',1,0,'F','0','0','monitor:logininfor:remove','#','admin','2024-10-25 10:25:03','',NULL,''),
+(1044,'日志导出',501,3,'#','','','',1,0,'F','0','0','monitor:logininfor:export','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1045,'账户解锁',501,4,'#','','','',1,0,'F','0','0','monitor:logininfor:unlock','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1046,'在线查询',109,1,'#','','','',1,0,'F','0','0','monitor:online:query','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1047,'批量强退',109,2,'#','','','',1,0,'F','0','0','monitor:online:batchLogout','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1048,'单条强退',109,3,'#','','','',1,0,'F','0','0','monitor:online:forceLogout','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1049,'任务查询',110,1,'#','','','',1,0,'F','0','0','monitor:job:query','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1050,'任务新增',110,2,'#','','','',1,0,'F','0','0','monitor:job:add','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1051,'任务修改',110,3,'#','','','',1,0,'F','0','0','monitor:job:edit','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1052,'任务删除',110,4,'#','','','',1,0,'F','0','0','monitor:job:remove','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1053,'状态修改',110,5,'#','','','',1,0,'F','0','0','monitor:job:changeStatus','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1054,'任务导出',110,6,'#','','','',1,0,'F','0','0','monitor:job:export','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1055,'生成查询',116,1,'#','','','',1,0,'F','0','0','tool:gen:query','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1056,'生成修改',116,2,'#','','','',1,0,'F','0','0','tool:gen:edit','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1057,'生成删除',116,3,'#','','','',1,0,'F','0','0','tool:gen:remove','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1058,'导入代码',116,4,'#','','','',1,0,'F','0','0','tool:gen:import','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1059,'预览代码',116,5,'#','','','',1,0,'F','0','0','tool:gen:preview','#','admin','2024-10-25 10:25:04','',NULL,''),
+(1060,'生成代码',116,6,'#','','','',1,0,'F','0','0','tool:gen:code','#','admin','2024-10-25 10:25:04','',NULL,'');
+
+/*Table structure for table `sys_notice` */
+
+DROP TABLE IF EXISTS `sys_notice`;
+
+CREATE TABLE `sys_notice` (
+  `notice_id` int NOT NULL AUTO_INCREMENT COMMENT '公告ID',
+  `notice_title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '公告标题',
+  `notice_type` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '公告类型（1通知 2公告）',
+  `notice_content` longblob COMMENT '公告内容',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '公告状态（0正常 1关闭）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`notice_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='通知公告表';
+
+/*Data for the table `sys_notice` */
+
+insert  into `sys_notice`(`notice_id`,`notice_title`,`notice_type`,`notice_content`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'温馨提醒：2018-07-01 若依新版本发布啦','2','新版本内容','0','admin','2024-10-25 10:25:08','',NULL,'管理员'),
+(2,'维护通知：2018-07-01 若依系统凌晨维护','1','维护内容','0','admin','2024-10-25 10:25:08','',NULL,'管理员');
+
+/*Table structure for table `sys_oper_log` */
+
+DROP TABLE IF EXISTS `sys_oper_log`;
+
+CREATE TABLE `sys_oper_log` (
+  `oper_id` bigint NOT NULL AUTO_INCREMENT COMMENT '日志主键',
+  `title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '模块标题',
+  `business_type` int DEFAULT '0' COMMENT '业务类型（0其它 1新增 2修改 3删除）',
+  `method` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '方法名称',
+  `request_method` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '请求方式',
+  `operator_type` int DEFAULT '0' COMMENT '操作类别（0其它 1后台用户 2手机端用户）',
+  `oper_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '操作人员',
+  `dept_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '部门名称',
+  `oper_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '请求URL',
+  `oper_ip` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '主机地址',
+  `oper_location` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '操作地点',
+  `oper_param` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '请求参数',
+  `json_result` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '返回参数',
+  `status` int DEFAULT '0' COMMENT '操作状态（0正常 1异常）',
+  `error_msg` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '错误消息',
+  `oper_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `cost_time` bigint DEFAULT '0' COMMENT '消耗时间',
+  PRIMARY KEY (`oper_id`) USING BTREE,
+  KEY `idx_sys_oper_log_bt` (`business_type`) USING BTREE,
+  KEY `idx_sys_oper_log_s` (`status`) USING BTREE,
+  KEY `idx_sys_oper_log_ot` (`oper_time`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=105 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='操作日志记录';
+
+/*Data for the table `sys_oper_log` */
+
+insert  into `sys_oper_log`(`oper_id`,`title`,`business_type`,`method`,`request_method`,`operator_type`,`oper_name`,`dept_name`,`oper_url`,`oper_ip`,`oper_location`,`oper_param`,`json_result`,`status`,`error_msg`,`oper_time`,`cost_time`) values 
+(100,'代码生成',6,'com.ruoyi.generator.controller.GenController.importTableSave()','POST',1,'admin','研发部门','/tool/gen/importTable','127.0.0.1','内网IP','{\"tables\":\"sys_emergency_contact\"}','{\"msg\":\"操作成功\",\"code\":200}',0,NULL,'2024-10-25 11:06:59',205),
+(101,'代码生成',2,'com.ruoyi.generator.controller.GenController.synchDb()','GET',1,'admin','研发部门','/tool/gen/synchDb/sys_emergency_contact','127.0.0.1','内网IP','{}','{\"msg\":\"操作成功\",\"code\":200}',0,NULL,'2024-10-25 11:07:35',105),
+(102,'代码生成',8,'com.ruoyi.generator.controller.GenController.batchGenCode()','GET',1,'admin','研发部门','/tool/gen/batchGenCode','127.0.0.1','内网IP','{\"tables\":\"sys_emergency_contact\"}',NULL,0,NULL,'2024-10-25 11:07:41',252),
+(103,'用户管理',1,'com.youlu.web.controller.system.SysUserController.add()','POST',1,'admin','研发部门','/system/user','127.0.0.1','内网IP','{\"admin\":false,\"createBy\":\"admin\",\"deptId\":100,\"nickName\":\"12q\",\"params\":{},\"postIds\":[],\"roleIds\":[],\"status\":\"0\",\"userId\":245129147000,\"userName\":\"12q\"}','{\"msg\":\"操作成功\",\"code\":200}',0,NULL,'2025-11-04 16:35:07',106),
+(104,'用户管理',2,'com.youlu.web.controller.system.SysUserController.edit()','PUT',1,'admin','研发部门','/system/user','127.0.0.1','内网IP','{\"admin\":false,\"avatar\":\"\",\"createBy\":\"admin\",\"createTime\":\"2025-11-04 16:35:07\",\"delFlag\":\"0\",\"dept\":{\"ancestors\":\"0\",\"children\":[],\"deptId\":100,\"deptName\":\"若依科技\",\"leader\":\"若依\",\"orderNum\":0,\"params\":{},\"parentId\":0,\"status\":\"0\"},\"deptId\":100,\"email\":\"\",\"loginIp\":\"\",\"nickName\":\"12qw\",\"params\":{},\"phonenumber\":\"\",\"postIds\":[],\"roleIds\":[],\"roles\":[],\"sex\":\"0\",\"status\":\"0\",\"updateBy\":\"admin\",\"userId\":245129147000,\"userName\":\"12q\"}','{\"msg\":\"操作成功\",\"code\":200}',0,NULL,'2025-11-04 16:35:22',36);
+
+/*Table structure for table `sys_post` */
+
+DROP TABLE IF EXISTS `sys_post`;
+
+CREATE TABLE `sys_post` (
+  `post_id` bigint NOT NULL AUTO_INCREMENT COMMENT '岗位ID',
+  `post_code` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '岗位编码',
+  `post_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '岗位名称',
+  `post_sort` int NOT NULL COMMENT '显示顺序',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '状态（0正常 1停用）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`post_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='岗位信息表';
+
+/*Data for the table `sys_post` */
+
+insert  into `sys_post`(`post_id`,`post_code`,`post_name`,`post_sort`,`status`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'ceo','董事长',1,'0','admin','2024-10-25 10:25:03','',NULL,''),
+(2,'se','项目经理',2,'0','admin','2024-10-25 10:25:03','',NULL,''),
+(3,'hr','人力资源',3,'0','admin','2024-10-25 10:25:03','',NULL,''),
+(4,'user','普通员工',4,'0','admin','2024-10-25 10:25:03','',NULL,'');
+
+/*Table structure for table `sys_role` */
+
+DROP TABLE IF EXISTS `sys_role`;
+
+CREATE TABLE `sys_role` (
+  `role_id` bigint NOT NULL AUTO_INCREMENT COMMENT '角色ID',
+  `role_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '角色名称',
+  `role_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '角色权限字符串',
+  `role_sort` int NOT NULL COMMENT '显示顺序',
+  `data_scope` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '1' COMMENT '数据范围（1：全部数据权限 2：自定数据权限 3：本部门数据权限 4：本部门及以下数据权限）',
+  `menu_check_strictly` tinyint(1) DEFAULT '1' COMMENT '菜单树选择项是否关联显示',
+  `dept_check_strictly` tinyint(1) DEFAULT '1' COMMENT '部门树选择项是否关联显示',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '角色状态（0正常 1停用）',
+  `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`role_id`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='角色信息表';
+
+/*Data for the table `sys_role` */
+
+insert  into `sys_role`(`role_id`,`role_name`,`role_key`,`role_sort`,`data_scope`,`menu_check_strictly`,`dept_check_strictly`,`status`,`del_flag`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,'超级管理员','admin',1,'1',1,1,'0','0','admin','2024-10-25 10:25:03','',NULL,'超级管理员'),
+(2,'普通角色','common',2,'2',1,1,'0','0','admin','2024-10-25 10:25:03','',NULL,'普通角色');
+
+/*Table structure for table `sys_role_dept` */
+
+DROP TABLE IF EXISTS `sys_role_dept`;
+
+CREATE TABLE `sys_role_dept` (
+  `role_id` bigint NOT NULL COMMENT '角色ID',
+  `dept_id` bigint NOT NULL COMMENT '部门ID',
+  PRIMARY KEY (`role_id`,`dept_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='角色和部门关联表';
+
+/*Data for the table `sys_role_dept` */
+
+insert  into `sys_role_dept`(`role_id`,`dept_id`) values 
+(2,100),
+(2,101),
+(2,105);
+
+/*Table structure for table `sys_role_menu` */
+
+DROP TABLE IF EXISTS `sys_role_menu`;
+
+CREATE TABLE `sys_role_menu` (
+  `role_id` bigint NOT NULL COMMENT '角色ID',
+  `menu_id` bigint NOT NULL COMMENT '菜单ID',
+  PRIMARY KEY (`role_id`,`menu_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='角色和菜单关联表';
+
+/*Data for the table `sys_role_menu` */
+
+insert  into `sys_role_menu`(`role_id`,`menu_id`) values 
+(2,1),
+(2,2),
+(2,3),
+(2,4),
+(2,100),
+(2,101),
+(2,102),
+(2,103),
+(2,104),
+(2,105),
+(2,106),
+(2,107),
+(2,108),
+(2,109),
+(2,110),
+(2,111),
+(2,112),
+(2,113),
+(2,114),
+(2,115),
+(2,116),
+(2,117),
+(2,500),
+(2,501),
+(2,1000),
+(2,1001),
+(2,1002),
+(2,1003),
+(2,1004),
+(2,1005),
+(2,1006),
+(2,1007),
+(2,1008),
+(2,1009),
+(2,1010),
+(2,1011),
+(2,1012),
+(2,1013),
+(2,1014),
+(2,1015),
+(2,1016),
+(2,1017),
+(2,1018),
+(2,1019),
+(2,1020),
+(2,1021),
+(2,1022),
+(2,1023),
+(2,1024),
+(2,1025),
+(2,1026),
+(2,1027),
+(2,1028),
+(2,1029),
+(2,1030),
+(2,1031),
+(2,1032),
+(2,1033),
+(2,1034),
+(2,1035),
+(2,1036),
+(2,1037),
+(2,1038),
+(2,1039),
+(2,1040),
+(2,1041),
+(2,1042),
+(2,1043),
+(2,1044),
+(2,1045),
+(2,1046),
+(2,1047),
+(2,1048),
+(2,1049),
+(2,1050),
+(2,1051),
+(2,1052),
+(2,1053),
+(2,1054),
+(2,1055),
+(2,1056),
+(2,1057),
+(2,1058),
+(2,1059),
+(2,1060);
+
+/*Table structure for table `sys_user` */
+
+DROP TABLE IF EXISTS `sys_user`;
+
+CREATE TABLE `sys_user` (
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `dept_id` bigint DEFAULT NULL COMMENT '部门ID',
+  `user_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户账号',
+  `nick_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户昵称',
+  `user_type` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '00' COMMENT '用户类型（00系统用户）',
+  `email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '用户邮箱',
+  `phonenumber` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '手机号码',
+  `sex` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '用户性别（0男 1女 2未知）',
+  `avatar` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '头像地址',
+  `password` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '密码',
+  `status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '帐号状态（0正常 1停用）',
+  `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '0' COMMENT '删除标志（0代表存在 2代表删除）',
+  `login_ip` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '最后登录IP',
+  `login_date` datetime DEFAULT NULL COMMENT '最后登录时间',
+  `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '创建者',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '' COMMENT '更新者',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`user_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='用户信息表';
+
+/*Data for the table `sys_user` */
+
+insert  into `sys_user`(`user_id`,`dept_id`,`user_name`,`nick_name`,`user_type`,`email`,`phonenumber`,`sex`,`avatar`,`password`,`status`,`del_flag`,`login_ip`,`login_date`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) values 
+(1,103,'admin','若依','00','ry@163.com','15888888888','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2025-11-04 16:31:47','admin','2024-10-25 10:25:03','','2025-11-04 16:34:45','管理员'),
+(2,105,'ry','若依','00','ry@qq.com','15666666666','1','','$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2','0','0','127.0.0.1','2024-10-25 10:25:03','admin','2024-10-25 10:25:03','',NULL,'测试员'),
+(245129147000,100,'12q','12qw','00','','','0','','$2a$10$g4grWU.sBA5gQQ1FpCJwEev1EPD3DqIBY5H0P1Hc9Sw9mR4oue6xy','0','0','',NULL,'admin','2025-11-04 16:35:07','admin','2025-11-04 16:35:22',NULL);
+
+/*Table structure for table `sys_user_post` */
+
+DROP TABLE IF EXISTS `sys_user_post`;
+
+CREATE TABLE `sys_user_post` (
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `post_id` bigint NOT NULL COMMENT '岗位ID',
+  PRIMARY KEY (`user_id`,`post_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='用户与岗位关联表';
+
+/*Data for the table `sys_user_post` */
+
+insert  into `sys_user_post`(`user_id`,`post_id`) values 
+(1,1),
+(2,2);
+
+/*Table structure for table `sys_user_role` */
+
+DROP TABLE IF EXISTS `sys_user_role`;
+
+CREATE TABLE `sys_user_role` (
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `role_id` bigint NOT NULL COMMENT '角色ID',
+  PRIMARY KEY (`user_id`,`role_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC COMMENT='用户和角色关联表';
+
+/*Data for the table `sys_user_role` */
+
+insert  into `sys_user_role`(`user_id`,`role_id`) values 
+(1,1),
+(2,2),
+(3752583479847469327,100);
+
+/*Table structure for table `test_table` */
+
+DROP TABLE IF EXISTS `test_table`;
+
+CREATE TABLE `test_table` (
+  `id` bigint NOT NULL,
+  `d` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `c` varchar(11) DEFAULT NULL,
+  `b` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `a` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+/*Data for the table `test_table` */
+
+insert  into `test_table`(`id`,`d`,`c`,`b`,`a`) values 
+(1,'d1','c1','b1','a1');
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;

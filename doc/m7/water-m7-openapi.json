@@ -1,0 +1,782 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Water M7 API",
+    "version": "1.0.0",
+    "description": "M7 补货与服务商后端接口文档，包含用户端服务商列表、商家端补货申请、服务商端补货处理与报表、管理后台补货审核接口"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    }
+  ],
+  "tags": [
+    {
+      "name": "用户端-服务商",
+      "description": "用户端获取服务商列表接口"
+    },
+    {
+      "name": "商家端-补货管理",
+      "description": "商家向服务商发起补货申请"
+    },
+    {
+      "name": "服务商端-补货与报表",
+      "description": "服务商处理补货申请、向平台补货、查看关联商家、补货记录、配送订单、财务汇总"
+    },
+    {
+      "name": "管理端-补货审核",
+      "description": "管理后台平台补货申请列表及审核"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT Token认证，需登录后获取"
+      }
+    },
+    "schemas": {
+      "AjaxResult": {
+        "type": "object",
+        "description": "统一返回结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，200表示成功",
+            "example": 200
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息",
+            "example": "操作成功"
+          },
+          "data": {
+            "description": "返回数据"
+          }
+        }
+      },
+      "TableDataInfo": {
+        "type": "object",
+        "description": "分页查询结果",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，200表示成功",
+            "example": 200
+          },
+          "msg": {
+            "type": "string",
+            "description": "提示信息",
+            "example": "查询成功"
+          },
+          "rows": {
+            "type": "array",
+            "description": "数据列表",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总记录数",
+            "example": 10
+          }
+        }
+      },
+      "ReplenishApplyDTO": {
+        "type": "object",
+        "description": "补货申请请求DTO",
+        "required": ["productId", "quantity"],
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "商品ID（关联 products_exchange.id）",
+            "example": 3001
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "补货数量",
+            "example": 100,
+            "minimum": 1
+          }
+        }
+      },
+      "AuditReplenishDTO": {
+        "type": "object",
+        "description": "补货审核请求DTO（管理员审核服务商→平台补货）",
+        "required": ["id", "approved"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "补货申请ID",
+            "example": 2
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "是否通过（true=通过，false=拒绝）",
+            "example": true
+          },
+          "rejectReason": {
+            "type": "string",
+            "description": "拒绝原因（approved=false时建议填写）",
+            "example": "库存不足，无法补货"
+          }
+        }
+      },
+      "ReplenishmentRequests": {
+        "type": "object",
+        "description": "补货申请实体",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "主键ID"
+          },
+          "type": {
+            "type": "string",
+            "description": "补货类型",
+            "enum": ["merchant_to_service_provider", "service_provider_to_platform"]
+          },
+          "requesterId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "请求方ID（商家用户ID或服务商用户ID）"
+          },
+          "receiverId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "接收方ID（服务商用户ID或平台固定为0）"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "商品ID"
+          },
+          "productName": {
+            "type": "string",
+            "description": "商品名称（冗余存储）"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "补货数量"
+          },
+          "feeRate": {
+            "type": "number",
+            "format": "decimal",
+            "description": "补货费率（服务商配送费或仓储费单价）"
+          },
+          "totalFee": {
+            "type": "number",
+            "format": "decimal",
+            "description": "总费用（feeRate × quantity）"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态",
+            "enum": ["pending", "approved", "rejected", "completed"]
+          },
+          "rejectReason": {
+            "type": "string",
+            "description": "拒绝原因"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "审核时间"
+          },
+          "auditBy": {
+            "type": "string",
+            "description": "审核人"
+          },
+          "completeTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "完成时间"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间"
+          },
+          "createBy": {
+            "type": "string",
+            "description": "创建者"
+          }
+        }
+      },
+      "ServiceProviderListItem": {
+        "type": "object",
+        "description": "服务商列表项",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "服务商用户ID",
+            "example": 1001
+          },
+          "userName": {
+            "type": "string",
+            "description": "用户账号",
+            "example": "sp_wang"
+          },
+          "nickName": {
+            "type": "string",
+            "description": "用户昵称",
+            "example": "城东服务商"
+          },
+          "serviceName": {
+            "type": "string",
+            "description": "服务商名称",
+            "example": "城东水站服务商"
+          },
+          "contactPhone": {
+            "type": "string",
+            "description": "联系电话",
+            "example": "13800138000"
+          },
+          "region": {
+            "type": "string",
+            "description": "服务区域",
+            "example": "城东区"
+          }
+        }
+      },
+      "FinancialReport": {
+        "type": "object",
+        "description": "服务商财务汇总",
+        "properties": {
+          "currentBalance": {
+            "type": "number",
+            "format": "decimal",
+            "description": "当前人民币余额",
+            "example": 5000.00
+          },
+          "totalReplenishIncome": {
+            "type": "number",
+            "format": "decimal",
+            "description": "补货收入总额（已完成补货申请总费用）",
+            "example": 1200.00
+          },
+          "totalDeliveryIncome": {
+            "type": "number",
+            "format": "decimal",
+            "description": "配送费收入总额（已完成大额订单配送费）",
+            "example": 800.00
+          },
+          "totalIncome": {
+            "type": "number",
+            "format": "decimal",
+            "description": "总收入（补货收入 + 配送费收入）",
+            "example": 2000.00
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/client/service-providers": {
+      "get": {
+        "tags": ["用户端-服务商"],
+        "summary": "获取可用的服务商列表",
+        "description": "返回所有状态正常、角色审核通过的服务商信息，供商家申请入驻时选择绑定。需登录用户访问。",
+        "operationId": "listServiceProviders",
+        "security": [{"BearerAuth": []}],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/AjaxResult"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {"$ref": "#/components/schemas/ServiceProviderListItem"}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "500": {"description": "服务器内部错误"}
+        }
+      }
+    },
+    "/manager/merchant/replenish/request": {
+      "post": {
+        "tags": ["商家端-补货管理"],
+        "summary": "商家发起补货申请",
+        "description": "商家选择自己上架的商品和数量，向绑定的服务商发起补货申请。申请提交后状态为pending，等待服务商确认。费用=商品的服务商配送费×数量。",
+        "operationId": "applyMerchantReplenish",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ReplenishApplyDTO"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "补货申请提交成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 200, "msg": "操作成功"}
+              }
+            }
+          },
+          "400": {
+            "description": "业务校验失败（商家未审核通过、未绑定服务商、商品不可用、服务商库存不足等）",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 500, "msg": "服务商库存不足"}
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问（非merchant角色）"}
+        }
+      }
+    },
+    "/manager/service-provider/replenish/requests": {
+      "get": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "服务商收到的补货申请列表",
+        "description": "查询所有商家→服务商类型的补货申请，按创建时间倒序排列。",
+        "operationId": "getReplenishRequests",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "schema": {"type": "integer", "default": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/TableDataInfo"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {"$ref": "#/components/schemas/ReplenishmentRequests"}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问（非service_provider角色）"}
+        }
+      }
+    },
+    "/manager/service-provider/replenish/confirm/{requestId}": {
+      "put": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "服务商确认补货",
+        "description": "服务商同意商家的补货申请。确认后：服务商库存扣减、商家库存增加、服务商余额增加（服务商配送费×数量），申请状态变更为completed。",
+        "operationId": "confirmReplenish",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "补货申请ID",
+            "schema": {"type": "integer", "format": "int64"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 200, "msg": "操作成功"}
+              }
+            }
+          },
+          "400": {
+            "description": "业务校验失败（申请不存在、已处理、无权处理、库存不足等）",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 500, "msg": "补货申请不存在或已处理"}
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/service-provider/replenish/to-platform": {
+      "post": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "服务商向平台发起补货申请",
+        "description": "服务商选择平台商品（merchant_id=0）和数量，提交补货申请。审核通过后获得仓储费收入。费用=商品的仓储费×数量。",
+        "operationId": "applyToPlatform",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ReplenishApplyDTO"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "申请提交成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 200, "msg": "操作成功"}
+              }
+            }
+          },
+          "400": {
+            "description": "业务校验失败（平台商品不可用、平台库存不足等）",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 500, "msg": "平台库存不足"}
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/service-provider/merchants": {
+      "get": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "关联商家列表",
+        "description": "查询当前服务商关联的已审核通过商家列表（merchant_application.service_provider_id = 当前用户ID 且 status = approved）。",
+        "operationId": "listMerchants",
+        "security": [{"BearerAuth": []}],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/AjaxResult"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "description": "商家入驻申请实体（MerchantApplication）",
+                            "properties": {
+                              "id": {"type": "integer", "format": "int64", "description": "主键ID"},
+                              "userId": {"type": "integer", "format": "int64", "description": "商家用户ID"},
+                              "serviceProviderId": {"type": "integer", "format": "int64", "description": "绑定的服务商ID"},
+                              "promoterId": {"type": "integer", "format": "int64", "description": "绑定的业务员ID"},
+                              "status": {"type": "string", "description": "审核状态", "example": "approved"},
+                              "businessLicense": {"type": "string", "description": "营业执照图片URL"},
+                              "storePhoto": {"type": "string", "description": "门店照片URL"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/service-provider/replenish/records": {
+      "get": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "补货记录（所有类型）",
+        "description": "查询当前服务商的所有补货记录，包括商家→服务商（作为接收方）和服务商→平台（作为请求方）两种类型。",
+        "operationId": "listReplenishRecords",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "schema": {"type": "integer", "default": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/TableDataInfo"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {"$ref": "#/components/schemas/ReplenishmentRequests"}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders": {
+      "get": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "配送订单列表（大额订单）",
+        "description": "查询当前服务商负责配送的订单列表（delivery_type = service_provider_delivery），按创建时间倒序。",
+        "operationId": "listDeliveryOrders",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "schema": {"type": "integer", "default": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/TableDataInfo"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "description": "订单实体（Orders）",
+                            "properties": {
+                              "id": {"type": "integer", "format": "int64", "description": "订单ID"},
+                              "orderNo": {"type": "string", "description": "订单号"},
+                              "userId": {"type": "integer", "format": "int64", "description": "下单用户ID"},
+                              "merchantId": {"type": "integer", "format": "int64", "description": "商家ID"},
+                              "serviceProviderId": {"type": "integer", "format": "int64", "description": "服务商ID"},
+                              "quantity": {"type": "integer", "description": "订单数量"},
+                              "totalAmount": {"type": "number", "format": "decimal", "description": "订单总金额"},
+                              "deliveryFee": {"type": "number", "format": "decimal", "description": "配送费"},
+                              "deliveryType": {"type": "string", "description": "配送类型", "example": "service_provider_delivery"},
+                              "status": {"type": "string", "description": "订单状态"},
+                              "createTime": {"type": "string", "format": "date-time", "description": "下单时间"}
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/service-provider/financial-report": {
+      "get": {
+        "tags": ["服务商端-补货与报表"],
+        "summary": "服务商财务汇总",
+        "description": "汇总当前服务商的财务数据：当前余额（sys_user.balance）、补货收入（已完成补货申请总费用）、配送费收入（已完成大额订单配送费）。",
+        "operationId": "financialReport",
+        "security": [{"BearerAuth": []}],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/AjaxResult"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {"$ref": "#/components/schemas/FinancialReport"}
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "currentBalance": 5000.00,
+                    "totalReplenishIncome": 1200.00,
+                    "totalDeliveryIncome": 800.00,
+                    "totalIncome": 2000.00
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权访问"}
+        }
+      }
+    },
+    "/manager/replenish/list": {
+      "get": {
+        "tags": ["管理端-补货审核"],
+        "summary": "平台补货申请列表",
+        "description": "查询所有服务商→平台类型的补货申请，支持按状态筛选，按创建时间倒序。",
+        "operationId": "listPlatformReplenish",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "状态筛选：pending（待处理）、approved（已通过）、rejected（已拒绝）、completed（已完成）",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "approved", "rejected", "completed"]
+            }
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "schema": {"type": "integer", "default": 10}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/TableDataInfo"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {"$ref": "#/components/schemas/ReplenishmentRequests"}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权限（需 system:replenish:list）"}
+        }
+      }
+    },
+    "/manager/replenish/audit": {
+      "post": {
+        "tags": ["管理端-补货审核"],
+        "summary": "审核服务商补货申请",
+        "description": "管理员审核服务商向平台发起的补货申请。通过后：平台商品库存减少、服务商商品库存增加（不存在则新建）、服务商余额增加（仓储费×数量），状态变更为completed。拒绝后：记录拒绝原因，状态变更为rejected。",
+        "operationId": "auditReplenish",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/AuditReplenishDTO"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "审核操作成功",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 200, "msg": "操作成功"}
+              }
+            }
+          },
+          "400": {
+            "description": "业务校验失败（申请不存在、已处理、平台库存不足等）",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/AjaxResult"},
+                "example": {"code": 500, "msg": "平台库存不足"}
+              }
+            }
+          },
+          "401": {"description": "未登录"},
+          "403": {"description": "无权限（需 system:replenish:audit）"}
+        }
+      }
+    }
+  }
+}

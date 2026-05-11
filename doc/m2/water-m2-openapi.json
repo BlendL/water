@@ -1,0 +1,1340 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Water模板 M2商品管理 API",
+    "description": "M2里程碑接口，包含五个商城商品管理相关接口。基于RuoYi框架（Spring Boot 2.5.15 + MyBatis Plus 3.4.3）",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Water团队"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    },
+    {
+      "url": "http://192.168.3.4:8080",
+      "description": "局域网测试环境"
+    }
+  ],
+  "paths": {
+    "/client/products/{mallType}": {
+      "get": {
+        "tags": ["客户端-商品"],
+        "summary": "商品列表",
+        "description": "根据商城标识返回当前登录用户可见的商品列表。商品必须已上架；需审核商城还必须审核通过。支持 pageNum/pageSize 分页。",
+        "operationId": "listProducts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "description": "商城标识：exchange/platform/member/purchase/team",
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "member"
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "桶装水"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoProductView"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 2,
+                  "rows": [
+                    {
+                      "id": 10001,
+                      "mallType": "member",
+                      "name": "会员专享矿泉水",
+                      "price": 12.8,
+                      "deliveryFee": 3.0,
+                      "serviceProviderDeliveryFee": 2.0,
+                      "storageFee": 1.0,
+                      "stock": 100,
+                      "imageUrl": "/upload/product/member_water_01.jpg",
+                      "description": "会员商城专享商品",
+                      "status": "1",
+                      "auditStatus": "approved"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 403,
+                  "msg": "无权限访问该商城",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["客户端-商品"],
+        "summary": "客户端上传商品",
+        "description": "客户端用户在自己有上传权限的商城提交商品。提交后进入平台审核流程，审核通过后方可上架。",
+        "operationId": "clientAddProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "description": "商城标识：exchange/platform/member/purchase/team",
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "member"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientProductSaveRequest"
+              },
+              "example": {
+                "name": "会员专享桶装水",
+                "price": 12.8,
+                "deliveryFee": 3.0,
+                "serviceProviderDeliveryFee": 2.0,
+                "storageFee": 1.0,
+                "stock": 100,
+                "imageUrl": "/upload/product/member_client_01.jpg",
+                "description": "客户端上传的会员商城商品",
+                "remark": "待平台审核"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultLong"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": 30003
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "无权限上传商品",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/products/{mallType}/{id}": {
+      "get": {
+        "tags": ["客户端-商品"],
+        "summary": "商品详情",
+        "description": "根据商城标识和商品ID查询商品详情，权限要求与商品列表一致。",
+        "operationId": "getProductDetail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "exchange"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 10001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultProductView"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "id": 20001,
+                    "mallType": "exchange",
+                    "merchantId": 3001,
+                    "name": "星火积分兑换水票",
+                    "exchangePoints": 100,
+                    "stock": 500,
+                    "imageUrl": "/upload/product/exchange_ticket_01.jpg",
+                    "description": "可在线下兑换指定水类商品",
+                    "status": "1",
+                    "auditStatus": "approved"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "商品不存在或不可访问",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/{mallType}/list": {
+      "get": {
+        "tags": ["管理端-商品"],
+        "summary": "商品列表",
+        "description": "分页查询指定商城的商品列表。管理员可查看全部，非管理员仅可查看自己上传的商品。",
+        "operationId": "managerProductList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "team"
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "矿泉水"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["0", "1"]
+            },
+            "example": "1"
+          },
+          {
+            "name": "auditStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "approved", "rejected"]
+            },
+            "example": "pending"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoProductManageView"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 1,
+                  "rows": [
+                    {
+                      "id": 30001,
+                      "mallType": "team",
+                      "uploaderRole": "promoter",
+                      "uploaderId": 1001,
+                      "name": "团队商城桶装水",
+                      "price": 18.8,
+                      "deliveryFee": 3.0,
+                      "serviceProviderDeliveryFee": 2.0,
+                      "storageFee": 1.0,
+                      "stock": 30,
+                      "status": "0",
+                      "auditStatus": "pending",
+                      "createTime": "2026-04-28 10:00:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/{mallType}": {
+      "post": {
+        "tags": ["管理端-商品"],
+        "summary": "新增商品",
+        "description": "在指定商城下新增商品。财星优选无需审核，其余商城默认进入待审核状态。",
+        "operationId": "addProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "purchase"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductAddRequest"
+              },
+              "example": {
+                "name": "商家采购矿泉水",
+                "price": 11.8,
+                "deliveryFee": 3.0,
+                "serviceProviderDeliveryFee": 2.0,
+                "storageFee": 1.0,
+                "stock": 120,
+                "imageUrl": "/upload/product/purchase_01.jpg",
+                "description": "采购商城商品",
+                "remark": "待审核"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultLong"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": 30002
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "无权限上传商品",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/{mallType}/{id}": {
+      "put": {
+        "tags": ["管理端-商品"],
+        "summary": "编辑商品",
+        "description": "编辑指定商城下的商品。管理员可编辑任意商品，非管理员仅可编辑自己上传的商品。",
+        "operationId": "updateProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "team"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 30001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductUpdateRequest"
+              },
+              "example": {
+                "name": "更新后的团队商品",
+                "price": 19.8,
+                "deliveryFee": 3.0,
+                "serviceProviderDeliveryFee": 2.0,
+                "storageFee": 1.0,
+                "stock": 80,
+                "imageUrl": "/upload/product/team_01_new.jpg",
+                "description": "更新说明",
+                "remark": "二次编辑"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["管理端-商品"],
+        "summary": "删除商品",
+        "description": "逻辑删除指定商品，仅管理员可操作。",
+        "operationId": "deleteProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "platform"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 10010
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/{mallType}/{id}/stock": {
+      "put": {
+        "tags": ["管理端-商品"],
+        "summary": "调整库存",
+        "description": "管理员调整指定商品库存。",
+        "operationId": "updateProductStock",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "member"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 10001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductStockRequest"
+              },
+              "example": {
+                "stock": 200
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/{mallType}/{id}/status": {
+      "put": {
+        "tags": ["管理端-商品"],
+        "summary": "商品上下架",
+        "description": "管理员控制商品上架或下架。对需审核商城，仅审核通过商品允许上架。",
+        "operationId": "updateProductStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "platform", "member", "purchase", "team"]
+            },
+            "example": "exchange"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 10020
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductStatusRequest"
+              },
+              "example": {
+                "status": "1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "商品未审核通过，不能上架",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/audit/list": {
+      "get": {
+        "tags": ["管理端-商品审核"],
+        "summary": "待审核商品列表",
+        "description": "管理员查看待审核商品列表。默认仅查询pending状态，支持按商城类型、商品名称、创建人、审核状态筛选。",
+        "operationId": "auditProductList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mallType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["exchange", "member", "purchase", "team"]
+            },
+            "example": "exchange"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "矿泉水"
+          },
+          {
+            "name": "createBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "merchant_a"
+          },
+          {
+            "name": "auditStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "approved", "rejected"],
+              "default": "pending"
+            },
+            "example": "pending"
+          },
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "example": 10
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoAuditProductView"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 2,
+                  "rows": [
+                    {
+                      "mallType": "exchange",
+                      "id": 40001,
+                      "name": "积分兑换商品",
+                      "auditStatus": "pending",
+                      "createBy": "merchant_a",
+                      "createTime": "2026-04-28 11:00:00"
+                    },
+                    {
+                      "mallType": "team",
+                      "id": 40002,
+                      "name": "团队商城商品",
+                      "auditStatus": "pending",
+                      "createBy": "promoter_a",
+                      "createTime": "2026-04-28 11:30:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/audit/approve": {
+      "post": {
+        "tags": ["管理端-商品审核"],
+        "summary": "审核通过",
+        "description": "管理员审核通过商品。对需审核商城，审核通过后自动上架。",
+        "operationId": "approveProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductAuditApproveRequest"
+              },
+              "example": {
+                "mallType": "member",
+                "id": 40003
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/products/audit/reject": {
+      "post": {
+        "tags": ["管理端-商品审核"],
+        "summary": "审核拒绝",
+        "description": "管理员审核拒绝商品，并记录拒绝原因。",
+        "operationId": "rejectProduct",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductAuditRejectRequest"
+              },
+              "example": {
+                "mallType": "team",
+                "id": 40004,
+                "rejectReason": "商品图片不清晰"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/debug/user/identity": {
+      "post": {
+        "tags": ["管理端-开发测试"],
+        "summary": "开发测试-切换用户身份",
+        "description": "开发阶段测试接口。根据用户ID直接授予vip、promoter、manager、director身份。vip 通过用户会员字段生效，其余身份通过用户端角色关系表追加角色，并在需要时自动设置会员有效期。该接口用于联调测试，不建议在正式环境开放。",
+        "operationId": "debugGrantIdentity",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserIdentityDebugRequest"
+              },
+              "example": {
+                "userId": 10001,
+                "identity": "manager"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "仅支持切换为 vip/promoter/manager/director",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "AjaxResult": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "nullable": true
+          }
+        }
+      },
+      "AjaxResultLong": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AjaxResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ]
+      },
+      "AjaxResultProductView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AjaxResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/ProductView"
+              }
+            }
+          }
+        ]
+      },
+      "TableDataInfoProductView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductView"
+            }
+          }
+        }
+      },
+      "TableDataInfoProductManageView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductManageView"
+            }
+          }
+        }
+      },
+      "TableDataInfoAuditProductView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditProductView"
+            }
+          }
+        }
+      },
+      "ProductView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mallType": {
+            "type": "string",
+            "enum": ["exchange", "platform", "member", "purchase", "team"]
+          },
+          "merchantId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "uploaderRole": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploaderId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "exchangePoints": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "deliveryFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "serviceProviderDeliveryFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "storageFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": ["0", "1"]
+          },
+          "auditStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["pending", "approved", "rejected"]
+          }
+        }
+      },
+      "ProductManageView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductView"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "createBy": {
+                "type": "string",
+                "nullable": true
+              },
+              "createTime": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "updateBy": {
+                "type": "string",
+                "nullable": true
+              },
+              "updateTime": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "remark": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "AuditProductView": {
+        "type": "object",
+        "properties": {
+          "mallType": {
+            "type": "string",
+            "enum": ["exchange", "member", "purchase", "team"]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "auditStatus": {
+            "type": "string",
+            "enum": ["pending", "approved", "rejected"]
+          },
+          "createBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "ProductAddRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "exchangePoints": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "deliveryFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "serviceProviderDeliveryFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "storageFee": {
+            "type": "number",
+            "nullable": true
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "remark": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["name", "stock"]
+      },
+      "ClientProductSaveRequest": {
+        "$ref": "#/components/schemas/ProductAddRequest"
+      },
+      "ProductUpdateRequest": {
+        "$ref": "#/components/schemas/ProductAddRequest"
+      },
+      "ProductStockRequest": {
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "integer"
+          }
+        },
+        "required": ["stock"]
+      },
+      "ProductStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["0", "1"]
+          }
+        },
+        "required": ["status"]
+      },
+      "ProductAuditApproveRequest": {
+        "type": "object",
+        "properties": {
+          "mallType": {
+            "type": "string",
+            "enum": ["exchange", "member", "purchase", "team"]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["mallType", "id"]
+      },
+      "ProductAuditRejectRequest": {
+        "type": "object",
+        "properties": {
+          "mallType": {
+            "type": "string",
+            "enum": ["exchange", "member", "purchase", "team"]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["mallType", "id"]
+      },
+      "UserIdentityDebugRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "identity": {
+            "type": "string",
+            "enum": ["vip", "promoter", "manager", "director"]
+          }
+        },
+        "required": ["userId", "identity"]
+      }
+    }
+  }
+}

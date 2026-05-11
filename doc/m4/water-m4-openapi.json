@@ -1,0 +1,604 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Water M4 API",
+    "version": "1.0.0",
+    "description": "M4 配送与抢单后端接口文档，包含商家端、配送员端、服务商端接口，以及状态流转和典型请求示例"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    }
+  ],
+  "paths": {
+    "/manager/merchant/orders/list": {
+      "get": {
+        "summary": "商家订单列表",
+        "description": "请求 URL: GET /manager/merchant/orders/list\n角色: 商家\n用途: 查看商家自己的订单列表，可按订单状态筛选",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "商家订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO202604300001",
+                      "userId": 101,
+                      "merchantId": 1001,
+                      "serviceProviderId": null,
+                      "deliveryUserId": null,
+                      "totalAmount": 58.0,
+                      "productAmount": 50.0,
+                      "deliveryFee": 8.0,
+                      "quantity": 2,
+                      "deliveryType": "merchant_delivery",
+                      "deliveryMode": "delivery",
+                      "addressId": 2001,
+                      "status": "1",
+                      "merchantAcceptStatus": "pending",
+                      "eventDistributed": 0,
+                      "starPointsDistributed": 0,
+                      "profitDistributed": 0
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/merchant/orders/confirm/{orderNo}": {
+      "put": {
+        "summary": "商家确认订单",
+        "description": "请求 URL: PUT /manager/merchant/orders/confirm/{orderNo}\n角色: 商家\n用途: 商家确认小额订单，订单进入待配送状态",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "当前订单状态不支持商家确认"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/merchant/orders/reject/{orderNo}": {
+      "put": {
+        "summary": "商家拒绝订单",
+        "description": "请求 URL: PUT /manager/merchant/orders/reject/{orderNo}\n角色: 商家\n用途: 商家拒单并将订单投入抢单大厅",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300001"
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "拒单原因",
+            "example": "当前配送繁忙"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "拒单成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "当前配送类型不支持商家拒单"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/delivery/grab-orders/list": {
+      "get": {
+        "summary": "抢单大厅列表",
+        "description": "请求 URL: GET /manager/delivery/grab-orders/list\n角色: 配送员\n用途: 查看当前待抢订单列表",
+        "responses": {
+          "200": {
+            "description": "抢单大厅订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderId": 1,
+                      "orderNo": "WO202604300001",
+                      "expireTime": "2026-04-30 18:00:00",
+                      "status": "0"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/delivery/orders/list": {
+      "get": {
+        "summary": "配送员我的订单列表",
+        "description": "请求 URL: GET /manager/delivery/orders/list\n角色: 配送员\n用途: 查看配送员自己已抢到的订单列表",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "配送员订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO202604300001",
+                      "userId": 101,
+                      "merchantId": 1001,
+                      "deliveryUserId": 9002,
+                      "totalAmount": 58.0,
+                      "quantity": 2,
+                      "deliveryType": "delivery_user_delivery",
+                      "deliveryMode": "delivery",
+                      "status": "2",
+                      "merchantAcceptStatus": "rejected"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/delivery/grab/{orderNo}": {
+      "put": {
+        "summary": "配送员抢单",
+        "description": "请求 URL: PUT /manager/delivery/grab/{orderNo}\n角色: 配送员\n用途: 抢单大厅抢单成功后，订单绑定到当前配送员",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "抢单成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "抢单订单不存在或已被抢走"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/delivery/orders/complete/{orderNo}": {
+      "put": {
+        "summary": "配送员完成配送",
+        "description": "请求 URL: PUT /manager/delivery/orders/complete/{orderNo}\n角色: 配送员\n用途: 配送员完成配送后，订单直接完成并触发订单完成事件",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "完成成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "当前配送类型不支持配送员完结配送"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/list": {
+      "get": {
+        "summary": "服务商配送订单列表",
+        "description": "请求 URL: GET /manager/service-provider/delivery-orders/list\n角色: 服务商\n用途: 查看大额配送订单列表",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "服务商配送订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 2,
+                      "orderNo": "WO202604300002",
+                      "userId": 102,
+                      "merchantId": 1002,
+                      "serviceProviderId": 8001,
+                      "totalAmount": 180.0,
+                      "quantity": 12,
+                      "deliveryType": "service_provider_delivery",
+                      "deliveryMode": "delivery",
+                      "status": "2"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/start/{orderNo}": {
+      "put": {
+        "summary": "服务商开始配送",
+        "description": "请求 URL: PUT /manager/service-provider/delivery-orders/start/{orderNo}\n角色: 服务商\n用途: 大额订单开始配送，订单状态从待配送变为配送中",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300002"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "开始配送成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "当前订单状态不支持开始配送"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/complete/{orderNo}": {
+      "put": {
+        "summary": "服务商完成配送",
+        "description": "请求 URL: PUT /manager/service-provider/delivery-orders/complete/{orderNo}\n角色: 服务商\n用途: 服务商完成配送后，订单直接完成并触发订单完成事件",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO202604300002"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "完成配送成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "当前配送类型不支持服务商完结配送"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Orders": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "orderNo": {
+            "type": "string",
+            "example": "WO202604300001"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 101
+          },
+          "merchantId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "serviceProviderId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 8001
+          },
+          "deliveryUserId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 9002
+          },
+          "totalAmount": {
+            "type": "number",
+            "format": "double",
+            "example": 58.0
+          },
+          "productAmount": {
+            "type": "number",
+            "format": "double",
+            "example": 50.0
+          },
+          "deliveryFee": {
+            "type": "number",
+            "format": "double",
+            "example": 8.0
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "deliveryType": {
+            "type": "string",
+            "description": "配送类型：self_pickup / merchant_delivery / service_provider_delivery / delivery_user_delivery",
+            "example": "merchant_delivery"
+          },
+          "deliveryMode": {
+            "type": "string",
+            "description": "配送模式：pickup / delivery",
+            "example": "delivery"
+          },
+          "addressId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2001
+          },
+          "status": {
+            "type": "string",
+            "description": "订单状态：0待支付 1待商家确认 2待配送 3配送中 4已完成 5已取消 6已退款",
+            "example": "1"
+          },
+          "merchantAcceptStatus": {
+            "type": "string",
+            "description": "商家接单状态：pending / accepted / rejected",
+            "example": "pending"
+          },
+          "eventDistributed": {
+            "type": "integer",
+            "description": "是否已触发订单完成事件：0未触发 1已触发",
+            "example": 0
+          },
+          "starPointsDistributed": {
+            "type": "integer",
+            "description": "星火值是否已发放：0未发放 1已发放",
+            "example": 0
+          },
+          "profitDistributed": {
+            "type": "integer",
+            "description": "分润是否已发放：0未发放 1已发放",
+            "example": 0
+          }
+        },
+        "example": {
+          "id": 1,
+          "orderNo": "WO202604300001",
+          "userId": 101,
+          "merchantId": 1001,
+          "serviceProviderId": null,
+          "deliveryUserId": null,
+          "totalAmount": 58.0,
+          "productAmount": 50.0,
+          "deliveryFee": 8.0,
+          "quantity": 2,
+          "deliveryType": "merchant_delivery",
+          "deliveryMode": "delivery",
+          "addressId": 2001,
+          "status": "1",
+          "merchantAcceptStatus": "pending",
+          "eventDistributed": 0,
+          "starPointsDistributed": 0,
+          "profitDistributed": 0
+        }
+      },
+      "GrabOrderPool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "orderId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "orderNo": {
+            "type": "string",
+            "example": "WO202604300001"
+          },
+          "expireTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "抢单过期时间",
+            "example": "2026-04-30T18:00:00"
+          },
+          "status": {
+            "type": "string",
+            "description": "抢单状态：0待抢 1已抢",
+            "example": "0"
+          }
+        },
+        "example": {
+          "id": 1,
+          "orderId": 1,
+          "orderNo": "WO202604300001",
+          "expireTime": "2026-04-30T18:00:00",
+          "status": "0"
+        }
+      }
+    }
+  }
+}

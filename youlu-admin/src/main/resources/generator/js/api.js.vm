@@ -1,0 +1,54 @@
+import request from '@/utils/request';
+let ${businessName}Url = "/py/${businessName}";
+
+// 分页查询${functionName}列表
+export function list${BusinessName}(query) {
+  return request({
+    url: ${businessName}Url + '/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 不分页查询${functionName}列表
+export function get${BusinessName}List(query) {
+  return request({
+    url: ${businessName}Url + '/getList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询${functionName}详细
+export function get${BusinessName}(${pkColumn.javaField}) {
+  return request({
+    url: ${businessName}Url + '/' +${pkColumn.javaField},
+    method: 'get'
+  })
+}
+
+// 新增${functionName}
+export function add${BusinessName}(data) {
+  return request({
+    url: ${businessName}Url,
+    method: 'post',
+    data: data
+  })
+}
+
+// 修改${functionName}
+export function update${BusinessName}(data) {
+  return request({
+    url: ${businessName}Url,
+    method: 'put',
+    data: data
+  })
+}
+
+// 删除${functionName}
+export function del${BusinessName}(${pkColumn.javaField}s) {
+  return request({
+    url: ${businessName}Url + '/' + ${pkColumn.javaField}s,
+    method: 'delete'
+  })
+}

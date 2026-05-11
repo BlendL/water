@@ -1,0 +1,863 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Water M3 API",
+    "version": "1.0.0",
+    "description": "M3 购物车与订单后端接口文档"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    }
+  ],
+  "paths": {
+    "/client/orders": {
+      "post": {
+        "summary": "创建订单",
+        "description": "请求 URL: POST /client/orders",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDTO"
+              },
+              "example": {
+                "merchantId": 1001,
+                "deliveryMode": "delivery",
+                "addressId": 2001,
+                "remark": "尽快送达",
+                "items": [
+                  {
+                    "productId": 3001,
+                    "mallType": "platform",
+                    "quantity": 2
+                  },
+                  {
+                    "productId": 3002,
+                    "mallType": "member",
+                    "quantity": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回收银台支付参数",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "orderType": "ORDER",
+                    "sn": "ORDER_WO1234567890",
+                    "clientType": "MP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "用户订单列表",
+        "description": "请求 URL: GET /client/orders",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO1234567890",
+                      "userId": 101,
+                      "merchantId": 1001,
+                      "serviceProviderId": 9001,
+                      "totalAmount": 88.5,
+                      "productAmount": 80,
+                      "deliveryFee": 8.5,
+                      "quantity": 3,
+                      "deliveryType": "service_provider_delivery",
+                      "deliveryMode": "delivery",
+                      "addressId": 2001,
+                      "status": "1",
+                      "paymentMethod": "WECHAT",
+                      "paymentReceivableNo": "420000001234567890",
+                      "stockRestored": 0
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/orders/{orderNo}": {
+      "get": {
+        "summary": "订单详情",
+        "description": "请求 URL: GET /client/orders/{orderNo}",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回 order、address、items",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "order": {
+                      "id": 1,
+                      "orderNo": "WO1234567890",
+                      "userId": 101,
+                      "merchantId": 1001,
+                      "serviceProviderId": 9001,
+                      "totalAmount": 88.5,
+                      "productAmount": 80,
+                      "deliveryFee": 8.5,
+                      "quantity": 3,
+                      "deliveryType": "service_provider_delivery",
+                      "deliveryMode": "delivery",
+                      "addressId": 2001,
+                      "status": "1"
+                    },
+                    "address": {
+                      "id": 2001,
+                      "receiverName": "张三",
+                      "receiverPhone": "13800000000",
+                      "province": "广东省",
+                      "city": "深圳市",
+                      "district": "南山区",
+                      "detailAddress": "科技园1号",
+                      "isDefault": 1
+                    },
+                    "items": [
+                      {
+                        "id": 11,
+                        "orderId": 1,
+                        "productId": 3001,
+                        "mallType": "platform",
+                        "productName": "矿泉水",
+                        "productPrice": 20,
+                        "quantity": 2,
+                        "totalPrice": 40
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/orders/{orderNo}/cancel": {
+      "put": {
+        "summary": "取消订单",
+        "description": "请求 URL: PUT /client/orders/{orderNo}/cancel",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取消成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/orders/{orderNo}/confirm": {
+      "put": {
+        "summary": "确认收货",
+        "description": "请求 URL: PUT /client/orders/{orderNo}/confirm",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/addresses": {
+      "get": {
+        "summary": "地址列表",
+        "description": "请求 URL: GET /client/addresses",
+        "responses": {
+          "200": {
+            "description": "地址列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 2001,
+                      "userId": 101,
+                      "receiverName": "张三",
+                      "receiverPhone": "13800000000",
+                      "province": "广东省",
+                      "city": "深圳市",
+                      "district": "南山区",
+                      "detailAddress": "科技园1号",
+                      "isDefault": 1
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "新增地址",
+        "description": "请求 URL: POST /client/addresses",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserAddressRequest"
+              },
+              "example": {
+                "receiverName": "张三",
+                "receiverPhone": "13800000000",
+                "province": "广东省",
+                "city": "深圳市",
+                "district": "南山区",
+                "detailAddress": "科技园1号",
+                "isDefault": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新增成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": 2001,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/addresses/{id}": {
+      "get": {
+        "summary": "地址详情",
+        "description": "请求 URL: GET /client/addresses/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "地址ID",
+            "example": 2001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "地址详情",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "id": 2001,
+                    "userId": 101,
+                    "receiverName": "张三",
+                    "receiverPhone": "13800000000",
+                    "province": "广东省",
+                    "city": "深圳市",
+                    "district": "南山区",
+                    "detailAddress": "科技园1号",
+                    "isDefault": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "编辑地址",
+        "description": "请求 URL: PUT /client/addresses/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "地址ID",
+            "example": 2001
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserAddressRequest"
+              },
+              "example": {
+                "receiverName": "李四",
+                "receiverPhone": "13900000000",
+                "province": "广东省",
+                "city": "广州市",
+                "district": "天河区",
+                "detailAddress": "体育西路8号",
+                "isDefault": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "编辑成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "删除地址",
+        "description": "请求 URL: DELETE /client/addresses/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "地址ID",
+            "example": 2001
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/orders/list": {
+      "get": {
+        "summary": "管理端订单列表",
+        "description": "请求 URL: GET /manager/orders/list",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "下单用户ID",
+            "example": 101
+          },
+          {
+            "name": "merchantId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "商家用户ID",
+            "example": 1001
+          },
+          {
+            "name": "serviceProviderId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "服务商用户ID",
+            "example": 9001
+          },
+          {
+            "name": "deliveryType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "配送类型",
+            "example": "service_provider_delivery"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO1234567890",
+                      "userId": 101,
+                      "merchantId": 1001,
+                      "serviceProviderId": 9001,
+                      "totalAmount": 88.5,
+                      "deliveryType": "service_provider_delivery",
+                      "status": "1"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/orders/refund": {
+      "post": {
+        "summary": "管理端订单退款",
+        "description": "请求 URL: POST /manager/orders/refund",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRefundRequest"
+              },
+              "example": {
+                "orderNo": "WO1234567890"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "退款成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/merchant/orders/list": {
+      "get": {
+        "summary": "商家订单列表",
+        "description": "请求 URL: GET /manager/merchant/orders/list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "商家订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO1234567890",
+                      "merchantId": 1001,
+                      "status": "1"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/merchant/orders/confirm/{orderNo}": {
+      "put": {
+        "summary": "商家确认订单",
+        "description": "请求 URL: PUT /manager/merchant/orders/confirm/{orderNo}",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/list": {
+      "get": {
+        "summary": "服务商配送订单列表",
+        "description": "请求 URL: GET /manager/service-provider/delivery-orders/list",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单状态",
+            "example": "2"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "服务商配送订单列表",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "orderNo": "WO1234567890",
+                      "serviceProviderId": 9001,
+                      "status": "2"
+                    }
+                  ],
+                  "total": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/start/{orderNo}": {
+      "put": {
+        "summary": "服务商开始配送",
+        "description": "请求 URL: PUT /manager/service-provider/delivery-orders/start/{orderNo}",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "开始配送成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/service-provider/delivery-orders/complete/{orderNo}": {
+      "put": {
+        "summary": "服务商完成配送",
+        "description": "请求 URL: PUT /manager/service-provider/delivery-orders/complete/{orderNo}",
+        "parameters": [
+          {
+            "name": "orderNo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "订单号",
+            "example": "WO1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "完成配送成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CartItemDTO": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3001
+          },
+          "mallType": {
+            "type": "string",
+            "example": "platform"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "example": {
+          "productId": 3001,
+          "mallType": "platform",
+          "quantity": 2
+        }
+      },
+      "CreateOrderDTO": {
+        "type": "object",
+        "properties": {
+          "merchantId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1001
+          },
+          "deliveryMode": {
+            "type": "string",
+            "description": "pickup 或 delivery",
+            "example": "delivery"
+          },
+          "addressId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2001
+          },
+          "remark": {
+            "type": "string",
+            "example": "尽快送达"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDTO"
+            }
+          }
+        },
+        "example": {
+          "merchantId": 1001,
+          "deliveryMode": "delivery",
+          "addressId": 2001,
+          "remark": "尽快送达",
+          "items": [
+            {
+              "productId": 3001,
+              "mallType": "platform",
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      "UserAddressRequest": {
+        "type": "object",
+        "properties": {
+          "receiverName": {
+            "type": "string",
+            "example": "张三"
+          },
+          "receiverPhone": {
+            "type": "string",
+            "example": "13800000000"
+          },
+          "province": {
+            "type": "string",
+            "example": "广东省"
+          },
+          "city": {
+            "type": "string",
+            "example": "深圳市"
+          },
+          "district": {
+            "type": "string",
+            "example": "南山区"
+          },
+          "detailAddress": {
+            "type": "string",
+            "example": "科技园1号"
+          },
+          "isDefault": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          }
+        },
+        "example": {
+          "receiverName": "张三",
+          "receiverPhone": "13800000000",
+          "province": "广东省",
+          "city": "深圳市",
+          "district": "南山区",
+          "detailAddress": "科技园1号",
+          "isDefault": 1
+        }
+      },
+      "OrderRefundRequest": {
+        "type": "object",
+        "properties": {
+          "orderNo": {
+            "type": "string",
+            "example": "WO1234567890"
+          }
+        },
+        "example": {
+          "orderNo": "WO1234567890"
+        }
+      }
+    }
+  }
+}

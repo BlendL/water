@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.youlu.system.mapper.SysEmergencyContactMapper">
+    
+    <resultMap type="SysEmergencyContact" id="SysEmergencyContactResult">
+        <result property="id"    column="id"    />
+        <result property="emergencyContactName"    column="emergency_contact_name"    />
+        <result property="emergencyContactPhone"    column="emergency_contact_phone"    />
+        <result property="level"    column="level"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="userId"    column="user_id"    />
+    </resultMap>
+
+    <sql id="selectSysEmergencyContactVo">
+        select id, emergency_contact_name, emergency_contact_phone, level, create_time, user_id from sys_emergency_contact
+    </sql>
+
+    <select id="selectSysEmergencyContactList" parameterType="SysEmergencyContact" resultMap="SysEmergencyContactResult">
+        <include refid="selectSysEmergencyContactVo"/>
+        <where>  
+            <if test="emergencyContactName != null  and emergencyContactName != ''"> and emergency_contact_name like concat('%', #{emergencyContactName}, '%')</if>
+            <if test="emergencyContactPhone != null  and emergencyContactPhone != ''"> and emergency_contact_phone = #{emergencyContactPhone}</if>
+            <if test="level != null "> and level = #{level}</if>
+            <if test="userId != null  and userId != ''"> and user_id = #{userId}</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectSysEmergencyContactById" parameterType="String" resultMap="SysEmergencyContactResult">
+        <include refid="selectSysEmergencyContactVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertSysEmergencyContact" parameterType="SysEmergencyContact">
+        insert into sys_emergency_contact
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="emergencyContactName != null">emergency_contact_name,</if>
+            <if test="emergencyContactPhone != null">emergency_contact_phone,</if>
+            <if test="level != null">level,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="userId != null">user_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="emergencyContactName != null">#{emergencyContactName},</if>
+            <if test="emergencyContactPhone != null">#{emergencyContactPhone},</if>
+            <if test="level != null">#{level},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="userId != null">#{userId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSysEmergencyContact" parameterType="SysEmergencyContact">
+        update sys_emergency_contact
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="emergencyContactName != null">emergency_contact_name = #{emergencyContactName},</if>
+            <if test="emergencyContactPhone != null">emergency_contact_phone = #{emergencyContactPhone},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysEmergencyContactById" parameterType="String">
+        delete from sys_emergency_contact where id = #{id}
+    </delete>
+
+    <delete id="deleteSysEmergencyContactByIds" parameterType="String">
+        delete from sys_emergency_contact where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

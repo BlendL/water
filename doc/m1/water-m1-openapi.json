@@ -1,0 +1,1209 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Water模板 M1用户与角色体系 API",
+    "description": "M1里程碑接口，包含客户端（微信小程序）和管理后台的用户与角色相关接口。基于RuoYi框架（Spring Boot 2.5.15 + MyBatis Plus 3.4.3）",
+    "version": "1.0.2",
+    "contact": {
+      "name": "Water团队"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "本地开发环境"
+    },
+    {
+      "url": "http://192.168.3.4:8080",
+      "description": "局域网测试环境"
+    }
+  ],
+  "paths": {
+    "/client/login": {
+      "post": {
+        "tags": ["客户端-用户"],
+        "summary": "微信小程序登录/注册",
+        "description": "微信小程序用户登录，首次登录自动注册。支持邀请码绑定上下级关系。",
+        "operationId": "wxLogin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WxLoginRequest"
+              },
+              "example": {
+                "code": "081XyzAbCdEfGhIjKlMnOpQrStUvWx",
+                "inviteCode": "A1B2C3D4"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultString"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": "eyJhbGciOiJIUzUxMiJ9.eyJsb2dpbl91c2VyX2tleSI6IjEyMzQ1Njc4LTkwYWItY2RlZi0xMjM0LTU2Nzg5MGFiY2RlZiJ9.xxxxx"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 500,
+                  "msg": "微信登录失败，请重试",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/user/info": {
+      "get": {
+        "tags": ["客户端-用户"],
+        "summary": "获取当前用户信息",
+        "description": "获取当前登录用户的详细信息，包括角色列表",
+        "operationId": "getUserInfo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultUserInfo"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "userId": 1001,
+                    "userName": "wx_abc123def4",
+                    "nickName": "微信用户",
+                    "avatarUrl": "https://thirdwx.qlogo.cn/mmopen/vi_32/POgEwh4mIHO4nibH0KlMECNjjGxQUq24ZEaGT4poC6icRiccVGKSyXwibcPq4BWmiaIGuG1icwxaQX6grC9VemZoJ8rg/0",
+                    "isVip": 1,
+                    "vipExpireTime": "2027-04-27T12:00:00",
+                    "starPoints": 150,
+                    "balance": 0.0,
+                    "inviteCode": "A1B2C3D4",
+                    "parentId": 1000,
+                    "roleCodes": [
+                      "promoter",
+                      "merchant"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 401,
+                  "msg": "请求访问：/client/user/info，认证失败，无法访问系统资源"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/member/recharge": {
+      "post": {
+        "tags": ["客户端-会员"],
+        "summary": "会员充值",
+        "description": "用户发起会员充值下单，返回收银台支付参数。微信支付成功回调后自动开通会员并赠送30星火值。",
+        "operationId": "rechargeVip",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultPayParam"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "orderType": "RECHARGE",
+                    "sn": "VIP_1001",
+                    "clientType": "MP"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "您已是会员",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/apply/promoter": {
+      "post": {
+        "tags": ["客户端-申请"],
+        "summary": "申请推广员",
+        "description": "普通用户申请成为推广员。满足直推注册客户满10人后返回收银台支付参数，支付成功后申请状态从 pending_payment 变为 pending_audit，等待管理端审核。",
+        "operationId": "applyPromoter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultPayParam"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": {
+                    "orderType": "RECHARGE",
+                    "sn": "PROMOTER_1001",
+                    "clientType": "MP"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "您已有已支付待审核的推广员申请",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/apply/merchant": {
+      "post": {
+        "tags": ["客户端-申请"],
+        "summary": "申请商家",
+        "description": "用户提交商家入驻申请，需上传资质材料，等待审核",
+        "operationId": "applyMerchant",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchantApplyRequest"
+              },
+              "example": {
+                "businessLicense": "/upload/license/2026/04/license_001.jpg",
+                "idCardFront": "/upload/idcard/front/id_front_001.jpg",
+                "idCardBack": "/upload/idcard/back/id_back_001.jpg",
+                "storePhoto": "/upload/store/store_001.jpg",
+                "serviceProviderId": 100,
+                "promoterId": 200
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultLong"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": 1001
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "您已有待审核的商家申请",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client/apply/delivery": {
+      "post": {
+        "tags": ["客户端-申请"],
+        "summary": "申请配送员",
+        "description": "用户提交配送员申请，需上传身份和健康证明，等待审核",
+        "operationId": "applyDelivery",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryApplyRequest"
+              },
+              "example": {
+                "idCardFront": "/upload/idcard/front/id_front_002.jpg",
+                "idCardBack": "/upload/idcard/back/id_back_002.jpg",
+                "healthCert": "/upload/health/health_002.jpg"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResultLong"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": 2001
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "您已有待审核的配送员申请",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/user/list": {
+      "get": {
+        "tags": ["管理端-用户"],
+        "summary": "用户列表",
+        "description": "分页查询用户列表，包含用户角色信息",
+        "operationId": "getUserList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "description": "页码",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "每页条数",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "userName",
+            "in": "query",
+            "description": "用户账号（模糊查询）",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "wx_"
+          },
+          {
+            "name": "phonenumber",
+            "in": "query",
+            "description": "手机号码",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "13800138000"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "账号状态：0=正常，1=停用",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "example": "0"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoSysUser"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 50,
+                  "rows": [
+                    {
+                      "userId": 1001,
+                      "userName": "wx_abc123def4",
+                      "nickName": "微信用户",
+                      "phonenumber": "13800138000",
+                      "email": "",
+                      "sex": "0",
+                      "avatar": "",
+                      "status": "0",
+                      "delFlag": "0",
+                      "openid": "oABC123...",
+                      "isVip": 1,
+                      "vipExpireTime": "2027-04-27T12:00:00",
+                      "parentId": 1000,
+                      "inviteCode": "A1B2C3D4",
+                      "starPoints": 150,
+                      "balance": 0.00,
+                      "merchantAuditStatus": "approved",
+                      "deliveryAuditStatus": null,
+                      "roleCodes": ["promoter", "merchant"],
+                      "createTime": "2026-01-15 10:30:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/audit/promoter/list": {
+      "get": {
+        "tags": ["管理端-审核"],
+        "summary": "推广员申请列表",
+        "description": "分页查询推广员申请记录。未显式传入 status 时，默认只查询 status = pending_audit 的已支付待审核记录。",
+        "operationId": "promoterApplicationList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pageNum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            },
+            "example": 10
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1001
+          },
+          {
+            "name": "paymentNo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "PROMOTER_1001"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "申请状态：pending_payment=待支付，pending_audit=已支付待审核，approved=审核通过，rejected=审核拒绝。默认 pending_audit。",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pending_payment", "pending_audit", "approved", "rejected"]
+            },
+            "example": "pending_audit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoPromoterApplication"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 1,
+                  "rows": [
+                    {
+                      "id": 3001,
+                      "userId": 1001,
+                      "inviteCount": 12,
+                      "paymentAmount": 399.0,
+                      "paymentNo": "PROMOTER_1001",
+                      "status": "pending_audit",
+                      "auditTime": null,
+                      "auditBy": null,
+                      "rejectReason": null,
+                      "createTime": "2026-04-28 09:40:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/audit/merchant/list": {
+      "get": {
+        "tags": ["管理端-审核"],
+        "summary": "商家申请列表",
+        "description": "分页查询商家申请列表",
+        "operationId": "merchantApplicationList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoMerchantApplication"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 1,
+                  "rows": [
+                    {
+                      "id": 1001,
+                      "userId": 1001,
+                      "businessLicense": "/upload/license/2026/04/license_001.jpg",
+                      "idCardFront": "/upload/idcard/front/id_front_001.jpg",
+                      "idCardBack": "/upload/idcard/back/id_back_001.jpg",
+                      "storePhoto": "/upload/store/store_001.jpg",
+                      "serviceProviderId": 100,
+                      "promoterId": 200,
+                      "status": "pending",
+                      "auditTime": null,
+                      "auditBy": null,
+                      "rejectReason": null,
+                      "createTime": "2026-04-28 09:30:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/audit/delivery/list": {
+      "get": {
+        "tags": ["管理端-审核"],
+        "summary": "配送员申请列表",
+        "description": "分页查询配送员申请列表",
+        "operationId": "deliveryApplicationList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableDataInfoDeliveryApplication"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "查询成功",
+                  "total": 1,
+                  "rows": [
+                    {
+                      "id": 2001,
+                      "userId": 1002,
+                      "idCardFront": "/upload/idcard/front/id_front_002.jpg",
+                      "idCardBack": "/upload/idcard/back/id_back_002.jpg",
+                      "healthCert": "/upload/health/health_002.jpg",
+                      "status": "pending",
+                      "auditTime": null,
+                      "auditBy": null,
+                      "rejectReason": null,
+                      "createTime": "2026-04-28 09:45:00"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manager/audit/promoter": {
+      "post": {
+        "tags": ["管理端-审核"],
+        "summary": "审核推广员申请",
+        "description": "管理员审核推广员申请。审核通过前要求申请状态必须为 pending_audit，即已完成支付。",
+        "operationId": "auditPromoter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditRequest"
+              },
+              "example": {
+                "applicationId": 3001,
+                "approved": true,
+                "rejectReason": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AjaxResult"
+                },
+                "example": {
+                  "code": 200,
+                  "msg": "操作成功",
+                  "data": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500,
+                  "msg": "推广员申请未完成支付，不能审核通过",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "AjaxResult": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "data": {
+            "nullable": true
+          }
+        }
+      },
+      "AjaxResultString": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AjaxResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "AjaxResultLong": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AjaxResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ]
+      },
+      "AjaxResultPayParam": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AjaxResult"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/PayParam"
+              }
+            }
+          }
+        ]
+      },
+      "PayParam": {
+        "type": "object",
+        "properties": {
+          "orderType": {
+            "type": "string",
+            "example": "RECHARGE"
+          },
+          "sn": {
+            "type": "string",
+            "example": "VIP_1001"
+          },
+          "clientType": {
+            "type": "string",
+            "example": "MP"
+          }
+        },
+        "required": ["orderType", "sn", "clientType"]
+      },
+      "TableDataInfoSysUser": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SysUser"
+            }
+          }
+        }
+      },
+      "TableDataInfoPromoterApplication": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromoterApplication"
+            }
+          }
+        }
+      },
+      "TableDataInfoMerchantApplication": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MerchantApplication"
+            }
+          }
+        }
+      },
+      "TableDataInfoDeliveryApplication": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryApplication"
+            }
+          }
+        }
+      },
+      "PromoterApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inviteCount": {
+            "type": "integer"
+          },
+          "paymentAmount": {
+            "type": "number"
+          },
+          "paymentNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "pending_payment=待支付，pending_audit=已支付待审核，approved=审核通过，rejected=审核拒绝",
+            "enum": ["pending_payment", "pending_audit", "approved", "rejected"]
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "auditBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WxLoginRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "inviteCode": {
+            "type": "string"
+          }
+        },
+        "required": ["code"]
+      },
+      "UserInfoResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "nickName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "isVip": {
+            "type": "integer"
+          },
+          "vipExpireTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "starPoints": {
+            "type": "integer"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "inviteCode": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "roleCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MerchantApplyRequest": {
+        "type": "object",
+        "properties": {
+          "businessLicense": {
+            "type": "string"
+          },
+          "idCardFront": {
+            "type": "string"
+          },
+          "idCardBack": {
+            "type": "string"
+          },
+          "storePhoto": {
+            "type": "string"
+          },
+          "serviceProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "promoterId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["businessLicense", "idCardFront", "idCardBack", "storePhoto"]
+      },
+      "DeliveryApplyRequest": {
+        "type": "object",
+        "properties": {
+          "idCardFront": {
+            "type": "string"
+          },
+          "idCardBack": {
+            "type": "string"
+          },
+          "healthCert": {
+            "type": "string"
+          }
+        },
+        "required": ["idCardFront", "idCardBack", "healthCert"]
+      },
+      "AuditRequest": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["applicationId", "approved"]
+      },
+      "MerchantApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "businessLicense": {
+            "type": "string"
+          },
+          "idCardFront": {
+            "type": "string"
+          },
+          "idCardBack": {
+            "type": "string"
+          },
+          "storePhoto": {
+            "type": "string"
+          },
+          "serviceProviderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "promoterId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "auditBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DeliveryApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idCardFront": {
+            "type": "string"
+          },
+          "idCardBack": {
+            "type": "string"
+          },
+          "healthCert": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "auditTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "auditBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SysUser": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "nickName": {
+            "type": "string"
+          },
+          "phonenumber": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "openid": {
+            "type": "string"
+          },
+          "isVip": {
+            "type": "integer"
+          },
+          "vipExpireTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "parentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inviteCode": {
+            "type": "string"
+          },
+          "starPoints": {
+            "type": "integer"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "merchantAuditStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryAuditStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "roleCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateServiceProviderRequest": {
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "nickName": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          }
+        },
+        "required": ["userName", "password", "nickName", "serviceName", "contactPhone", "region"]
+      }
+    }
+  }
+}
